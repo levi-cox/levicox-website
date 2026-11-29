@@ -74,6 +74,11 @@
     return data;
   }
   async function gen(task, input) {
+    const dir = dirText();
+    if (dir && ['ideas', 'week', 'hooks', 'trends'].includes(task)) {
+      input = Object.assign({}, input, { performance_direction: dir });
+      if (task === 'ideas') input.topic = [input.topic, 'Lean on what is working in my recent posts (early signals): ' + dir].filter(Boolean).join('. ');
+    }
     const data = await api('/generate', 'POST', { task, input });
     (data.warnings || []).forEach((w) => toast(w, true));
     return data.result;
@@ -364,7 +369,8 @@
     const el = $('#backlog');
     if (!S.backlog.length) { el.innerHTML = '<p class="mini">Nothing saved yet.</p>'; return; }
     el.innerHTML = S.backlog.map((b) => `<div class="card"><div class="item"><div><span class="chip">${esc(b.format)}</span>
-      <p style="margin-top:8px"><strong>${esc(b.title)}</strong></p><p class="mini" style="margin-top:4px">${esc(b.angle)}</p></div>
+      <p style="margin-top:8px"><strong>${esc(b.title)}</strong></p><p class="mini" style="margin-top:4px">${esc(b.angle)}</p>
+      ${b.why ? `<p class="mini" style="margin-top:4px">Why: ${esc(b.why)}</p>` : ''}${b.needs ? `<p class="mini" style="margin-top:4px">You supply: ${esc(b.needs)}</p>` : ''}</div>
       <button class="x" type="button" data-act="del" data-id="${esc(b.id)}" aria-label="Remove">×</button></div>
       <div class="btns"><button class="btn primary small" type="button" data-act="make" data-id="${esc(b.id)}">Make this</button></div></div>`).join('');
   }
@@ -432,7 +438,8 @@
           <button class="chip ${esc(e.status)}" type="button" data-act="cycle" data-id="${esc(e.id)}" style="cursor:pointer">${esc(e.status)}</button>
           <span class="mini"> ${esc(e.format)} · ${esc(e.date)}</span>
           <p style="margin-top:8px"><strong>${esc(e.title)}</strong></p>
-          ${e.angle ? `<p class="mini" style="margin-top:4px">${esc(e.angle)}</p>` : ''}</div>
+          ${e.angle ? `<p class="mini" style="margin-top:4px">${esc(e.angle)}</p>` : ''}
+          ${e.m ? `<p class="metrics">${esc([e.account, e.time].filter(Boolean).join(' · '))}${e.account || e.time ? ' · ' : ''}${esc(fmtM(e.m))}</p>` : ''}</div>
           <button class="x" type="button" data-act="del" data-id="${esc(e.id)}" aria-label="Delete entry">×</button></div></div>`).join('')
       : '<p class="mini">Nothing matches.</p>';
   }
@@ -457,6 +464,119 @@
     if (ok) { ['#l-title', '#l-angle'].forEach((s) => ($(s).value = '')); renderLog(); toast('Added'); }
   });
 
+
+
+  /* ---------- performance (nightly content reports) ---------- */
+  // Kept inside saved state: posts go in the log (so new ideas are checked against them),
+  // stories and creative direction live under pieces.__perf.
+  const PERF = '__perf';
+  const perf = () => (S && S.pieces && S.pieces[PERF]) || null;
+  const n0 = (v) => (v == null || v === '' ? null : Number(v));
+  function fmtM(m) {
+    if (!m) return '';
+    const k = (v) => (v >= 10000 ? (v / 1000).toFixed(1).replace(/\.0$/, '') + 'k' : String(v));
+    const parts = [];
+    if (n0(m.views) != null) parts.push(k(m.views) + ' views');
+    if (n0(m.nonfollower_pct) != null) parts.push(m.nonfollower_pct + '% non-followers');
+    if (n0(m.likes) != null) parts.push(k(m.likes) + ' likes');
+    if (n0(m.saves) != null) parts.push(m.saves + ' saves');
+    if (n0(m.shares) != null) parts.push(m.shares + ' shares');
+    if (n0(m.comments)) parts.push(m.comments + ' comments');
+    if (n0(m.replies) != null) parts.push(m.replies + ' replies');
+    if (n0(m.avg_watch_s) != null) parts.push(m.avg_watch_s + 's avg watch');
+    if (n0(m.follows) != null) parts.push('+' + m.follows + ' follows');
+    return parts.join(' · ');
+  }
+  function dirText() {
+    const p = perf(); const d = p && p.direction;
+    if (!d || !Array.isArray(d.signals) || !d.signals.length) return '';
+    return d.signals.map((x) => `${x.title}: ${x.do || x.detail || ''}`).join(' | ');
+  }
+  function importPack(raw) {
+    let pack;
+    try { pack = JSON.parse(String(raw || '').trim().replace(/[“”]/g, '"').replace(/[‘’]/g, "'")); }
+    catch { throw { code: 'http', message: 'That is not a valid pack. Paste the whole thing, from the first { to the last }.' }; }
+    if (!pack || pack.kind !== 'levi-studio-pack') throw { code: 'http', message: 'That is not a studio pack.' };
+    const counts = { posts: 0, ideas: 0 };
+    return mutate((s) => {
+      counts.posts = 0; counts.ideas = 0;
+      s.pieces = s.pieces || {};
+      const p = s.pieces[PERF] || { stories: {}, elsewhere: {}, direction: null, packs: [] };
+      (pack.posts || []).forEach((x) => {
+        if (!x || !x.id) return;
+        const entry = {
+          id: x.id, date: x.date, status: 'posted', format: x.format || 'Post', title: x.title || x.topic || x.id,
+          angle: [x.hook, x.topic].filter(Boolean).join('. '), type: x.type || '', account: x.account || '', platform: x.platform || '',
+          time: x.time || '', url: x.url || '', m: x.m || null, note: x.note || '', source: 'report',
+          reach: x.m && x.m.views != null ? x.m.views : null, saves: x.m && x.m.saves, shares: x.m && x.m.shares,
+        };
+        const i = s.log.findIndex((e) => e.id === x.id);
+        if (i >= 0) s.log[i] = Object.assign({}, s.log[i], entry); else { s.log.push(entry); counts.posts++; }
+      });
+      (pack.stories || []).forEach((d) => { if (d && d.date) p.stories[d.date + ' ' + (d.account || '')] = d; });
+      (pack.elsewhere || []).forEach((d) => { if (d && d.date) p.elsewhere[d.date] = d.note; });
+      if (pack.direction && (!p.direction || String(pack.direction.updated) >= String(p.direction.updated))) p.direction = pack.direction;
+      (pack.ideas || []).forEach((it) => {
+        if (!it || !it.title) return;
+        if (s.backlog.some((b) => b.id === it.id || b.title === it.title)) return;
+        s.backlog.push({ id: it.id || uid(), title: it.title, format: it.format || 'Reel', angle: it.angle || '', cta: it.cta || '', needs: it.needs || '', why: it.why || '', source: 'report' });
+        counts.ideas++;
+      });
+      p.packs = (p.packs || []).concat([{ at: Date.now(), generated: pack.generated || '', covers: pack.covers || [] }]).slice(-60);
+      s.pieces[PERF] = p;
+    }).then(() => counts);
+  }
+  function signalsHtml(d, max) {
+    return `<ul class="list sig">${d.signals.slice(0, max || d.signals.length).map((x) => `<li><strong>${esc(x.title)}.</strong> ${esc(x.detail || '')}${x.do ? `<br><span class="do">${esc(x.do)}</span>` : ''}</li>`).join('')}</ul>`;
+  }
+  function renderPerf() {
+    const el = $('#perf-out'); if (!el) return;
+    const p = perf();
+    if (!p) { el.innerHTML = '<div class="card"><p class="mini">No reports imported yet. Paste a pack below to start.</p></div>'; return; }
+    let h = '';
+    const d = p.direction;
+    if (d && d.signals && d.signals.length) {
+      h += `<div class="card"><span class="chip">${esc(d.label || 'Creative direction')}</span>${signalsHtml(d)}
+        ${(d.gaps || []).length ? `<p class="lbl">Gaps</p><ul class="list">${d.gaps.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>` : ''}</div>`;
+    }
+    const posts = (S.log || []).filter((e) => e.source === 'report');
+    const days = Array.from(new Set(posts.map((e) => e.date).concat(Object.values(p.stories || {}).map((x) => x.date)))).sort().reverse().slice(0, 14);
+    days.forEach((day) => {
+      const dp = posts.filter((e) => e.date === day);
+      const st = Object.values(p.stories || {}).filter((x) => x.date === day);
+      h += `<div class="card"><p class="lbl">${esc(fmtDay(day))}</p>`;
+      dp.forEach((e) => {
+        h += `<div class="perf-row"><p><span class="chip">${esc(e.format)}</span> <strong>${esc(e.title)}</strong></p>
+          <p class="mini" style="margin-top:4px">${esc([e.account, e.time].filter(Boolean).join(' · '))}</p>
+          <p class="metrics">${esc(fmtM(e.m))}</p>${e.note ? `<p class="mini">${esc(e.note)}</p>` : ''}</div>`;
+      });
+      st.forEach((x) => {
+        const best = (x.items || []).slice().sort((a, b) => (b.replies || 0) - (a.replies || 0))[0];
+        h += `<div class="perf-row"><p><span class="chip">Stories</span> <strong>${esc(x.count)} on ${esc(x.account)}</strong></p>
+          <p class="metrics">${esc((x.total_views || 0).toLocaleString())} views in total${best ? ` · most replies: "${esc(best.caption)}" (${esc(best.replies)})` : ''}</p></div>`;
+      });
+      if (p.elsewhere && p.elsewhere[day]) h += `<p class="mini" style="margin-top:8px">${esc(p.elsewhere[day])}</p>`;
+      h += `</div>`;
+    });
+    el.innerHTML = h;
+  }
+  function renderWorking() {
+    const el = $('#home-working'); if (!el) return;
+    const p = perf(); const d = p && p.direction;
+    el.innerHTML = d && d.signals && d.signals.length
+      ? `<div class="card"><p class="lbl">What's working</p><p class="mini">${esc(d.label || '')}</p>${signalsHtml(d, 3)}
+         <div class="btns"><button class="btn small" type="button" data-act="goto-perf">See all</button></div></div>`
+      : '';
+  }
+  $('#p-import').addEventListener('click', async () => {
+    const raw = $('#p-pack').value;
+    if (!raw.trim()) { toast('Paste a pack first.', true); return; }
+    const counts = await busy('Importing…', () => importPack(raw));
+    if (!counts) return;
+    $('#p-pack').value = '';
+    renderPerf(); renderLog(); renderBacklog(); renderHome();
+    toast(`Imported: ${counts.posts} new posts, ${counts.ideas} new ideas`);
+  });
 
   /* ---------- home ---------- */
   const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
@@ -486,6 +606,7 @@
     }
     $('#home-next').innerHTML = h;
     window.__nextSlot = slot || null;
+    renderWorking();
 
     // Last posted
     const posted = (S.log || []).filter((e) => e.status === 'posted').sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -518,6 +639,7 @@
     const a = b.dataset.act;
     if (a === 'goto-week') show('week');
     if (a === 'goto-ideas') show('ideas');
+    if (a === 'goto-perf') { show('log'); const t = $('#perf-h'); if (t) t.scrollIntoView({ behavior: 'smooth' }); }
     if (a === 'make-next' && window.__nextSlot) startPiece(`${window.__nextSlot.title}. ${window.__nextSlot.hook_direction}`, window.__nextSlot.format);
     const it = S.trends && S.trends.ideas && S.trends.ideas[+b.dataset.i];
     if (a === 'make' && it) startPiece(`${it.title}. ${it.angle}`, it.format);
@@ -536,7 +658,7 @@
 
   /* ---------- boot ---------- */
   function renderAll() {
-    renderPiece(); renderBacklog(); renderWeek(); renderLog(); renderIdeas(); renderHome();
+    renderPiece(); renderBacklog(); renderWeek(); renderLog(); renderIdeas(); renderHome(); renderPerf();
     $('#l-date').value = today();
     syncSegs();
   }

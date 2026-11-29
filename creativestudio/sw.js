@@ -1,5 +1,5 @@
 // Keeps the studio installable and the shell quick. Never caches the API or anything private.
-const CACHE = 'studio-shell-v1';
+const CACHE = 'studio-shell-v2';
 const SHELL = ['./', 'studio.css', 'studio.js'];
 
 self.addEventListener('install', (e) => {

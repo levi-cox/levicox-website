@@ -46,6 +46,7 @@
     <section id="view-home" class="view">
       <div id="home-next"></div>
       <div id="home-posted"></div>
+      <div id="home-working"></div>
       <div class="home-h"><h2>Top trending ideas</h2><span id="trend-when" class="mini"></span></div>
       <div id="home-trends"></div>
       <button id="go-trends" class="btn block" type="button">Find what's trending now</button>
@@ -110,6 +111,15 @@
     <section id="view-log" class="view" hidden>
       <input id="log-search" type="search" placeholder="Search everything you've made" aria-label="Search the log">
       <div id="log-list"></div>
+      <h2 class="sec" id="perf-h">Performance</h2>
+      <div id="perf-out"></div>
+      <details class="card add">
+        <summary>Import a report pack</summary>
+        <label class="lbl" for="p-pack">Paste the pack Claude made from your nightly report</label>
+        <textarea id="p-pack" rows="5" placeholder='{ "kind": "levi-studio-pack", ... }' spellcheck="false" autocapitalize="off" autocorrect="off"></textarea>
+        <button id="p-import" class="btn primary block" type="button">Import</button>
+        <p class="hint">Adds the posts to your log with their numbers, updates what's working, and adds new ideas to your backlog. Importing the same pack twice changes nothing.</p>
+      </details>
       <details class="card add">
         <summary>Add an entry</summary>
         <label class="lbl" for="l-title">Title</label>
