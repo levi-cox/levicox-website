@@ -154,3 +154,10 @@ details.card summary{cursor:pointer;font-weight:600;min-height:44px;display:flex
 .trend .src{font-size:12px;color:var(--mut);margin-top:6px;word-break:break-word}
 .trend .src a{color:var(--fg)}
 .stale{color:var(--bad)}
+
+/* performance */
+.metrics{font-size:12px;color:var(--fg);margin-top:6px;font-variant-numeric:tabular-nums}
+.perf-row{border-top:1px solid var(--line);padding:10px 0}
+.perf-row:first-of-type{border-top:0;padding-top:0}
+.sig li{margin-bottom:10px}
+.sig .do{font-size:13px;color:var(--mut)}
