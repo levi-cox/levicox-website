@@ -7,10 +7,10 @@
   "video": "https://youtu.be/YQf985hMODI"
  },
  {
-  "name": "Barbell hip thrust",
+  "name": "Barbell Hip Thrust",
   "muscle": "glutes",
   "equipment": "barbell",
-  "cue": "Chin tucked, ribs down, squeeze the glutes at the top. Pause 1 sec",
+  "cue": "Upper back on the bench, chin tucked, drive the hips up until the shins are vertical and squeeze for a full second.",
   "video": "https://youtu.be/PLAU893lNac"
  },
  {
@@ -28,20 +28,6 @@
   "video": "https://youtu.be/YZAo8YoBfQE"
  },
  {
-  "name": "Hip thrust",
-  "muscle": "glutes",
-  "equipment": "barbell",
-  "cue": "Upper back on the bench, chin tucked, drive the hips up until the shins are vertical and squeeze for a full second.",
-  "video": "https://youtu.be/PLAU893lNac"
- },
- {
-  "name": "Incline Smith machine press",
-  "muscle": "chest",
-  "equipment": "",
-  "cue": "",
-  "video": "https://youtu.be/jm2JRj3RYMM"
- },
- {
   "name": "Leg extension",
   "muscle": "quads",
   "equipment": "machine",
@@ -56,7 +42,7 @@
   "video": "https://youtu.be/NUFmNfWL7p8"
  },
  {
-  "name": "Seated leg curl",
+  "name": "Seated Hamstring Curl",
   "muscle": "hamstrings",
   "equipment": "machine",
   "cue": "Thigh pad snug, curl all the way, slow 2-3 sec lowering",
