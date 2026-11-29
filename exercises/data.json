@@ -42,11 +42,39 @@
   "video": "https://youtu.be/jm2JRj3RYMM"
  },
  {
+  "name": "Leg extension",
+  "muscle": "quads",
+  "equipment": "machine",
+  "cue": "Pause for 1 second at the top",
+  "video": "https://youtu.be/yURIz774XRw"
+ },
+ {
+  "name": "Lying leg curl",
+  "muscle": "hamstrings",
+  "equipment": "machine",
+  "cue": "Hips pinned to the pad, slow lowering",
+  "video": "https://youtu.be/NUFmNfWL7p8"
+ },
+ {
+  "name": "Seated leg curl",
+  "muscle": "hamstrings",
+  "equipment": "machine",
+  "cue": "Thigh pad snug, curl all the way, slow 2-3 sec lowering",
+  "video": "https://youtu.be/BwYa5ez9D_E"
+ },
+ {
   "name": "Seated Leg Press Machine",
   "muscle": "quads",
   "equipment": "machine",
   "cue": "",
   "video": "https://youtu.be/_EihgIOQV64"
+ },
+ {
+  "name": "Single Leg Curl Machine",
+  "muscle": "hamstrings",
+  "equipment": "machine",
+  "cue": "",
+  "video": "https://youtu.be/lhnDk-UvCz4"
  },
  {
   "name": "Smith machine banded hip thrust",
