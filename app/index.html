@@ -17,9 +17,8 @@
 <link rel="icon" href="../favicon.ico" sizes="48x48">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts/fonts.css">
 <style>
 /* Layout: dark, phone-led single column on mobile; text and phone side by side from 880px.
    Colours and fonts are the app's own: near-black, orange, Archivo for display, Inter for everything else.
@@ -341,7 +340,7 @@ h3 { font-size: var(--fs-h3); line-height: 1.1; }
     <div class="stage">
       <div class="float pr"><b>1 PR</b><span>Day 4, chest, shoulders, back</span></div>
       <div class="float wk"><b>Week 3</b><span>Foundation phase</span></div>
-      <div class="phone"><div class="bezel"><div class="shot"><img src="shots/home.jpg" width="780" height="1688" fetchpriority="high" alt="App home screen showing the next workout, Day 4 of 5, with this week's target of 1 rep in reserve and a Start workout button"></div></div></div>
+      <div class="phone"><div class="bezel"><div class="shot"><picture><source type="image/avif" srcset="shots/r/home-200.avif 200w, shots/r/home-300.avif 300w, shots/r/home-400.avif 400w, shots/r/home-560.avif 560w, shots/r/home-720.avif 720w, shots/r/home-780.avif 780w" sizes="(max-width: 700px) min(7.06vw + 255px, 285px), (max-width: 879px) 285px, 304px"><source type="image/webp" srcset="shots/r/home-200.webp 200w, shots/r/home-300.webp 300w, shots/r/home-400.webp 400w, shots/r/home-560.webp 560w, shots/r/home-720.webp 720w, shots/r/home-780.webp 780w" sizes="(max-width: 700px) min(7.06vw + 255px, 285px), (max-width: 879px) 285px, 304px"><img src="shots/home.jpg" width="780" height="1688" fetchpriority="high" alt="App home screen showing the next workout, Day 4 of 5, with this week's target of 1 rep in reserve and a Start workout button"></picture></div></div></div>
     </div>
   </section>
 
@@ -368,7 +367,7 @@ h3 { font-size: var(--fs-h3); line-height: 1.1; }
       </ul>
     </div>
     <div class="stage rv rv-img">
-      <div class="phone"><div class="bezel"><div class="shot"><img src="shots/logger.jpg" width="780" height="1688" loading="lazy" alt="Workout logger showing incline dumbbell press with previous weights beside each set and options to add a drop set, rest-pause, myo-reps or partials"></div></div></div>
+      <div class="phone"><div class="bezel"><div class="shot"><picture><source type="image/avif" srcset="shots/r/logger-200.avif 200w, shots/r/logger-300.avif 300w, shots/r/logger-400.avif 400w, shots/r/logger-560.avif 560w, shots/r/logger-720.avif 720w, shots/r/logger-780.avif 780w" sizes="(max-width: 700px) min(7.06vw + 255px, 285px), (max-width: 879px) 285px, 295px"><source type="image/webp" srcset="shots/r/logger-200.webp 200w, shots/r/logger-300.webp 300w, shots/r/logger-400.webp 400w, shots/r/logger-560.webp 560w, shots/r/logger-720.webp 720w, shots/r/logger-780.webp 780w" sizes="(max-width: 700px) min(7.06vw + 255px, 285px), (max-width: 879px) 285px, 295px"><img src="shots/logger.jpg" width="780" height="1688" loading="lazy" alt="Workout logger showing incline dumbbell press with previous weights beside each set and options to add a drop set, rest-pause, myo-reps or partials"></picture></div></div></div>
     </div>
   </section>
 
@@ -402,7 +401,7 @@ h3 { font-size: var(--fs-h3); line-height: 1.1; }
         <h3>Follow the plan.</h3>
         <p>Twelve weeks in phases, with a training target for each week.</p>
       </div>
-      <div class="card-media"><div class="phone"><div class="bezel"><div class="shot"><img src="shots/program.jpg" width="780" height="1688" loading="lazy" alt="Train Like Levi program page listing the training phases"></div></div></div></div>
+      <div class="card-media"><div class="phone"><div class="bezel"><div class="shot"><picture><source type="image/avif" srcset="shots/r/program-200.avif 200w, shots/r/program-300.avif 300w, shots/r/program-400.avif 400w, shots/r/program-560.avif 560w, shots/r/program-720.avif 720w, shots/r/program-780.avif 780w" sizes="(max-width: 700px) 228px, (max-width: 860px) min(15.09vw + 110px, 228px), 228px"><source type="image/webp" srcset="shots/r/program-200.webp 200w, shots/r/program-300.webp 300w, shots/r/program-400.webp 400w, shots/r/program-560.webp 560w, shots/r/program-720.webp 720w, shots/r/program-780.webp 780w" sizes="(max-width: 700px) 228px, (max-width: 860px) min(15.09vw + 110px, 228px), 228px"><img src="shots/program.jpg" width="780" height="1688" loading="lazy" alt="Train Like Levi program page listing the training phases"></picture></div></div></div></div>
     </article>
 
     <article class="card rv">
@@ -410,7 +409,7 @@ h3 { font-size: var(--fs-h3); line-height: 1.1; }
         <h3>Preview every day.</h3>
         <p>Supersets, rep ranges, rest times and swaps for every exercise, before you start.</p>
       </div>
-      <div class="card-media"><div class="phone"><div class="bezel"><div class="shot"><img src="shots/day.jpg" width="780" height="1688" loading="lazy" alt="Workout day preview showing supersets with rep ranges, rest times and swap options"></div></div></div></div>
+      <div class="card-media"><div class="phone"><div class="bezel"><div class="shot"><picture><source type="image/avif" srcset="shots/r/day-200.avif 200w, shots/r/day-300.avif 300w, shots/r/day-400.avif 400w, shots/r/day-560.avif 560w, shots/r/day-720.avif 720w, shots/r/day-780.avif 780w" sizes="(max-width: 700px) 228px, (max-width: 860px) min(15.09vw + 110px, 228px), 228px"><source type="image/webp" srcset="shots/r/day-200.webp 200w, shots/r/day-300.webp 300w, shots/r/day-400.webp 400w, shots/r/day-560.webp 560w, shots/r/day-720.webp 720w, shots/r/day-780.webp 780w" sizes="(max-width: 700px) 228px, (max-width: 860px) min(15.09vw + 110px, 228px), 228px"><img src="shots/day.jpg" width="780" height="1688" loading="lazy" alt="Workout day preview showing supersets with rep ranges, rest times and swap options"></picture></div></div></div></div>
     </article>
 
     <article class="card rv">
@@ -418,7 +417,7 @@ h3 { font-size: var(--fs-h3); line-height: 1.1; }
         <h3>Rest timer built in.</h3>
         <p>It runs at the bottom of the screen. Add or cut 15 seconds, or skip it.</p>
       </div>
-      <div class="card-media"><div class="phone"><div class="bezel"><div class="shot"><img src="shots/timer.jpg" width="780" height="1688" loading="lazy" alt="Workout in progress with the rest timer counting down above the tab bar"></div></div></div></div>
+      <div class="card-media"><div class="phone"><div class="bezel"><div class="shot"><picture><source type="image/avif" srcset="shots/r/timer-200.avif 200w, shots/r/timer-300.avif 300w, shots/r/timer-400.avif 400w, shots/r/timer-560.avif 560w, shots/r/timer-720.avif 720w, shots/r/timer-780.avif 780w" sizes="(max-width: 700px) 228px, (max-width: 860px) min(15.09vw + 110px, 228px), 228px"><source type="image/webp" srcset="shots/r/timer-200.webp 200w, shots/r/timer-300.webp 300w, shots/r/timer-400.webp 400w, shots/r/timer-560.webp 560w, shots/r/timer-720.webp 720w, shots/r/timer-780.webp 780w" sizes="(max-width: 700px) 228px, (max-width: 860px) min(15.09vw + 110px, 228px), 228px"><img src="shots/timer.jpg" width="780" height="1688" loading="lazy" alt="Workout in progress with the rest timer counting down above the tab bar"></picture></div></div></div></div>
     </article>
 
     <article class="card rv">
@@ -426,7 +425,7 @@ h3 { font-size: var(--fs-h3); line-height: 1.1; }
         <h3>Review every session.</h3>
         <p>Volume, sets, reps and the muscles you trained, after every workout.</p>
       </div>
-      <div class="card-media"><div class="phone"><div class="bezel"><div class="shot"><img src="shots/review.jpg" width="780" height="1688" loading="lazy" alt="Workout review with total volume, sets, reps and a body map of muscles trained"></div></div></div></div>
+      <div class="card-media"><div class="phone"><div class="bezel"><div class="shot"><picture><source type="image/avif" srcset="shots/r/review-200.avif 200w, shots/r/review-300.avif 300w, shots/r/review-400.avif 400w, shots/r/review-560.avif 560w, shots/r/review-720.avif 720w, shots/r/review-780.avif 780w" sizes="(max-width: 700px) 228px, (max-width: 860px) min(15.09vw + 110px, 228px), 228px"><source type="image/webp" srcset="shots/r/review-200.webp 200w, shots/r/review-300.webp 300w, shots/r/review-400.webp 400w, shots/r/review-560.webp 560w, shots/r/review-720.webp 720w, shots/r/review-780.webp 780w" sizes="(max-width: 700px) 228px, (max-width: 860px) min(15.09vw + 110px, 228px), 228px"><img src="shots/review.jpg" width="780" height="1688" loading="lazy" alt="Workout review with total volume, sets, reps and a body map of muscles trained"></picture></div></div></div></div>
     </article>
 
     <article class="card rv">
@@ -434,7 +433,7 @@ h3 { font-size: var(--fs-h3); line-height: 1.1; }
         <h3>Keep your history.</h3>
         <p>Every workout stays saved, with personal records flagged.</p>
       </div>
-      <div class="card-media"><div class="phone"><div class="bezel"><div class="shot"><img src="shots/history.jpg" width="780" height="1688" loading="lazy" alt="Workout history list with personal records flagged on each session"></div></div></div></div>
+      <div class="card-media"><div class="phone"><div class="bezel"><div class="shot"><picture><source type="image/avif" srcset="shots/r/history-200.avif 200w, shots/r/history-300.avif 300w, shots/r/history-400.avif 400w, shots/r/history-560.avif 560w, shots/r/history-720.avif 720w, shots/r/history-780.avif 780w" sizes="(max-width: 700px) 228px, (max-width: 860px) min(15.09vw + 110px, 228px), 228px"><source type="image/webp" srcset="shots/r/history-200.webp 200w, shots/r/history-300.webp 300w, shots/r/history-400.webp 400w, shots/r/history-560.webp 560w, shots/r/history-720.webp 720w, shots/r/history-780.webp 780w" sizes="(max-width: 700px) 228px, (max-width: 860px) min(15.09vw + 110px, 228px), 228px"><img src="shots/history.jpg" width="780" height="1688" loading="lazy" alt="Workout history list with personal records flagged on each session"></picture></div></div></div></div>
     </article>
 
     <article class="card plain rv">

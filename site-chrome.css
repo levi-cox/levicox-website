@@ -1,6 +1,8 @@
 /* Shared site chrome: sticky header, menu, social icons, scroll-to-top. Loaded by every page. */
 :root{--sh-h:88px;--sh-ink:#111111;--sh-bone:#F2F0EB;--sh-signal:#FF5B1F;--sh-rule:#CFCABE}
 html{scroll-padding-top:calc(var(--sh-h) + 8px)}
+/* Responsive <picture> wrappers add no box, so existing img layout rules keep working */
+picture{display:contents}picture>source{display:none}
 @media (max-width:860px){:root{--sh-h:72px}}
 
 .sh{position:sticky;top:0;z-index:50;background:var(--sh-bone);color:var(--sh-ink);border-bottom:1px solid transparent;transition:border-color .18s cubic-bezier(.65,0,.35,1),box-shadow .18s cubic-bezier(.22,1,.36,1)}

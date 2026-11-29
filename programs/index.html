@@ -18,9 +18,8 @@
 <link rel="apple-touch-icon" href="../apple-touch-icon.png">
 <link rel="manifest" href="../site.webmanifest">
 <link rel="stylesheet" href="../site-chrome.css">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../fonts/fonts.css">
 <script type="application/ld+json">{
  "@context": "https://schema.org",
  "@type": "CollectionPage",
@@ -373,7 +372,7 @@ a.gc:focus-visible{outline-offset:-3px}
 
 /* goal banner */
 .goal-hero{position:relative;background:var(--ink);color:var(--bone);overflow:hidden;min-height:340px;display:flex;align-items:center}
-.goal-hero>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.goal-hero>img,.goal-hero>picture>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .goal-hero::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,rgba(17,17,17,.92) 0%,rgba(17,17,17,.78) 38%,rgba(17,17,17,.18) 75%,rgba(17,17,17,0) 100%)}
 .goal-hero-in{position:relative;z-index:2;width:100%;padding-top:64px;padding-bottom:64px;display:flex;flex-direction:column;gap:18px}
 .goal-hero h2{font-size:64px;max-width:11ch}
@@ -504,9 +503,9 @@ a.gc:focus-visible{outline-offset:-3px}
 <p class="mut facts">19 programs · 5 goals · 2 to 5 days a week · 8 to 12 weeks</p>
 </div>
 <div class="covers" aria-hidden="false">
-<img class="c1" src="../images/v2/web/cover-build-muscle-4-day.jpg" alt="Cover of the Build Muscle 4-Day Upper/Lower program" width="520" height="673" fetchpriority="high">
-<img class="c3" src="../images/v2/web/cover-get-stronger-5-day.jpg" alt="Cover of the Get Stronger 5-Day Strength Cycle program" width="520" height="673">
-<img class="c2" src="../images/v2/web/cover-lose-fat-4-day.jpg" alt="Cover of the Lose Fat 4-Day Strength and Conditioning program" width="520" height="673" fetchpriority="high">
+<picture><source type="image/avif" srcset="../images/v2/web/r/cover-build-muscle-4-day-200.avif 200w, ../images/v2/web/r/cover-build-muscle-4-day-300.avif 300w, ../images/v2/web/r/cover-build-muscle-4-day-400.avif 400w, ../images/v2/web/r/cover-build-muscle-4-day-520.avif 520w" sizes="(max-width: 700px) min(3.82vw + 205px, 219px), (max-width: 860px) 219px, (max-width: 879px) min(61.11vw - 378px, 159px), (max-width: 1000px) min(75.83vw - 508px, 250px), (max-width: 1280px) min(16.49vw + 86px, 297px), 297px"><source type="image/webp" srcset="../images/v2/web/r/cover-build-muscle-4-day-200.webp 200w, ../images/v2/web/r/cover-build-muscle-4-day-300.webp 300w, ../images/v2/web/r/cover-build-muscle-4-day-400.webp 400w, ../images/v2/web/r/cover-build-muscle-4-day-520.webp 520w" sizes="(max-width: 700px) min(3.82vw + 205px, 219px), (max-width: 860px) 219px, (max-width: 879px) min(61.11vw - 378px, 159px), (max-width: 1000px) min(75.83vw - 508px, 250px), (max-width: 1280px) min(16.49vw + 86px, 297px), 297px"><img class="c1" src="../images/v2/web/cover-build-muscle-4-day.jpg" alt="Cover of the Build Muscle 4-Day Upper/Lower program" width="520" height="673" fetchpriority="high"></picture>
+<picture><source type="image/avif" srcset="../images/v2/web/r/cover-get-stronger-5-day-200.avif 200w, ../images/v2/web/r/cover-get-stronger-5-day-300.avif 300w, ../images/v2/web/r/cover-get-stronger-5-day-400.avif 400w, ../images/v2/web/r/cover-get-stronger-5-day-520.avif 520w" sizes="(max-width: 700px) min(3.82vw + 205px, 219px), (max-width: 860px) 219px, (max-width: 879px) min(61.11vw - 378px, 159px), (max-width: 1000px) min(75.83vw - 508px, 250px), (max-width: 1280px) min(16.49vw + 86px, 297px), 297px"><source type="image/webp" srcset="../images/v2/web/r/cover-get-stronger-5-day-200.webp 200w, ../images/v2/web/r/cover-get-stronger-5-day-300.webp 300w, ../images/v2/web/r/cover-get-stronger-5-day-400.webp 400w, ../images/v2/web/r/cover-get-stronger-5-day-520.webp 520w" sizes="(max-width: 700px) min(3.82vw + 205px, 219px), (max-width: 860px) 219px, (max-width: 879px) min(61.11vw - 378px, 159px), (max-width: 1000px) min(75.83vw - 508px, 250px), (max-width: 1280px) min(16.49vw + 86px, 297px), 297px"><img class="c3" src="../images/v2/web/cover-get-stronger-5-day.jpg" alt="Cover of the Get Stronger 5-Day Strength Cycle program" width="520" height="673"></picture>
+<picture><source type="image/avif" srcset="../images/v2/web/r/cover-lose-fat-4-day-200.avif 200w, ../images/v2/web/r/cover-lose-fat-4-day-300.avif 300w, ../images/v2/web/r/cover-lose-fat-4-day-400.avif 400w, ../images/v2/web/r/cover-lose-fat-4-day-520.avif 520w" sizes="(max-width: 700px) min(3.24vw + 185px, 197px), (max-width: 860px) 197px, (max-width: 879px) min(55.56vw - 345px, 143px), (max-width: 1000px) min(69.17vw - 465px, 226px), (max-width: 1280px) min(14.7vw + 79px, 267px), 267px"><source type="image/webp" srcset="../images/v2/web/r/cover-lose-fat-4-day-200.webp 200w, ../images/v2/web/r/cover-lose-fat-4-day-300.webp 300w, ../images/v2/web/r/cover-lose-fat-4-day-400.webp 400w, ../images/v2/web/r/cover-lose-fat-4-day-520.webp 520w" sizes="(max-width: 700px) min(3.24vw + 185px, 197px), (max-width: 860px) 197px, (max-width: 879px) min(55.56vw - 345px, 143px), (max-width: 1000px) min(69.17vw - 465px, 226px), (max-width: 1280px) min(14.7vw + 79px, 267px), 267px"><img class="c2" src="../images/v2/web/cover-lose-fat-4-day.jpg" alt="Cover of the Lose Fat 4-Day Strength and Conditioning program" width="520" height="673" fetchpriority="high"></picture>
 </div>
 </section>
 
@@ -525,7 +524,7 @@ a.gc:focus-visible{outline-offset:-3px}
 
 <section class="goal" id="build-muscle" aria-labelledby="h-build-muscle">
 <div class="goal-hero">
-<img src="../images/v2/web/banner-build-muscle.jpg" alt="Levi Cox doing weighted dips in the gym" width="1133" height="453" loading="lazy" style="object-position:70% 50%">
+<picture><source type="image/avif" srcset="../images/v2/web/r/banner-build-muscle-200.avif 200w, ../images/v2/web/r/banner-build-muscle-300.avif 300w, ../images/v2/web/r/banner-build-muscle-400.avif 400w, ../images/v2/web/r/banner-build-muscle-560.avif 560w, ../images/v2/web/r/banner-build-muscle-720.avif 720w, ../images/v2/web/r/banner-build-muscle-900.avif 900w, ../images/v2/web/r/banner-build-muscle-1133.avif 1133w" sizes="(max-width: 700px) min(100.0vw, 700px), (max-width: 860px) min(100.0vw, 860px), (max-width: 879px) min(100.0vw, 879px), (max-width: 1000px) min(100.0vw, 1000px), (max-width: 1280px) min(100.0vw, 1280px), calc(100.0vw)"><source type="image/webp" srcset="../images/v2/web/r/banner-build-muscle-200.webp 200w, ../images/v2/web/r/banner-build-muscle-300.webp 300w, ../images/v2/web/r/banner-build-muscle-400.webp 400w, ../images/v2/web/r/banner-build-muscle-560.webp 560w, ../images/v2/web/r/banner-build-muscle-720.webp 720w, ../images/v2/web/r/banner-build-muscle-900.webp 900w, ../images/v2/web/r/banner-build-muscle-1133.webp 1133w" sizes="(max-width: 700px) min(100.0vw, 700px), (max-width: 860px) min(100.0vw, 860px), (max-width: 879px) min(100.0vw, 879px), (max-width: 1000px) min(100.0vw, 1000px), (max-width: 1280px) min(100.0vw, 1280px), calc(100.0vw)"><img src="../images/v2/web/banner-build-muscle.jpg" alt="Levi Cox doing weighted dips in the gym" width="1133" height="453" loading="lazy" style="object-position:70% 50%"></picture>
 <div class="wrap goal-hero-in">
 <h2 class="d" id="h-build-muscle">Build muscle programs</h2>
 <p class="intro">Size comes from hard sets, done often, with weights that keep going up. These programs spread that work across your week: full body sessions at 2 and 3 days, upper and lower at 4 days and a body-part split at 5.</p>
@@ -558,7 +557,7 @@ a.gc:focus-visible{outline-offset:-3px}
 <div class="days" aria-hidden="true"><b>4</b><span>days a week</span></div>
 <div class="body">
 <h3 class="d"><a href="build-muscle-4-day/">Build Muscle: <span class="nw">4-Day</span> Upper/Lower</a></h3>
-<figure class="cover"><img src="../images/v2/web/cover-build-muscle-4-day.jpg" alt="Cover of the Build Muscle: 4-Day Upper/Lower PDF program" width="520" height="673" loading="lazy"></figure>
+<figure class="cover"><picture><source type="image/avif" srcset="../images/v2/web/r/cover-build-muscle-4-day-200.avif 200w, ../images/v2/web/r/cover-build-muscle-4-day-300.avif 300w, ../images/v2/web/r/cover-build-muscle-4-day-400.avif 400w, ../images/v2/web/r/cover-build-muscle-4-day-520.avif 520w" sizes="(max-width: 860px) 88px, 156px"><source type="image/webp" srcset="../images/v2/web/r/cover-build-muscle-4-day-200.webp 200w, ../images/v2/web/r/cover-build-muscle-4-day-300.webp 300w, ../images/v2/web/r/cover-build-muscle-4-day-400.webp 400w, ../images/v2/web/r/cover-build-muscle-4-day-520.webp 520w" sizes="(max-width: 860px) 88px, 156px"><img src="../images/v2/web/cover-build-muscle-4-day.jpg" alt="Cover of the Build Muscle: 4-Day Upper/Lower PDF program" width="520" height="673" loading="lazy"></picture></figure>
 <p class="tag">Four days. Heavy and high-volume. Upper/lower.</p>
 <p class="blurb">This is the classic upper and lower split built properly: two heavy days where you chase strength on the big lifts with a top set and back-offs, and two higher-rep volume days where you chase the pump and the stretch.</p>
 <p class="meta">Intermediate · 10 weeks · about 60 min a session</p>
@@ -569,7 +568,7 @@ a.gc:focus-visible{outline-offset:-3px}
 <div class="days" aria-hidden="true"><b>5</b><span>days a week</span></div>
 <div class="body">
 <h3 class="d"><a href="build-muscle-5-day/">Build Muscle: <span class="nw">5-Day</span> Body-Part Split</a></h3>
-<figure class="cover"><img src="../images/v2/web/cover-build-muscle-5-day.jpg" alt="Cover of the Build Muscle: 5-Day Body-Part Split PDF program" width="520" height="673" loading="lazy"></figure>
+<figure class="cover"><picture><source type="image/avif" srcset="../images/v2/web/r/cover-build-muscle-5-day-200.avif 200w, ../images/v2/web/r/cover-build-muscle-5-day-300.avif 300w, ../images/v2/web/r/cover-build-muscle-5-day-400.avif 400w, ../images/v2/web/r/cover-build-muscle-5-day-520.avif 520w" sizes="(max-width: 860px) 88px, 156px"><source type="image/webp" srcset="../images/v2/web/r/cover-build-muscle-5-day-200.webp 200w, ../images/v2/web/r/cover-build-muscle-5-day-300.webp 300w, ../images/v2/web/r/cover-build-muscle-5-day-400.webp 400w, ../images/v2/web/r/cover-build-muscle-5-day-520.webp 520w" sizes="(max-width: 860px) 88px, 156px"><img src="../images/v2/web/cover-build-muscle-5-day.jpg" alt="Cover of the Build Muscle: 5-Day Body-Part Split PDF program" width="520" height="673" loading="lazy"></picture></figure>
 <p class="tag">Five days. Body-part split. Maximum volume.</p>
 <p class="blurb">Five days a week lets you give each muscle group its own session with enough volume to drive growth, and this split is built around that: push, pull, quads and calves, a delts, arms and chest-pump day, and a hamstrings, glutes and back day.</p>
 <p class="meta">Intermediate · 12 weeks · about 55 min a session</p>
@@ -580,7 +579,7 @@ a.gc:focus-visible{outline-offset:-3px}
 </div>
 </section><section class="goal alt-bg" id="get-stronger" aria-labelledby="h-get-stronger">
 <div class="goal-hero">
-<img src="../images/v2/web/banner-get-stronger.jpg" alt="Levi Cox squatting with a loaded barbell" width="1133" height="453" loading="lazy" style="object-position:60% 50%">
+<picture><source type="image/avif" srcset="../images/v2/web/r/banner-get-stronger-200.avif 200w, ../images/v2/web/r/banner-get-stronger-300.avif 300w, ../images/v2/web/r/banner-get-stronger-400.avif 400w, ../images/v2/web/r/banner-get-stronger-560.avif 560w, ../images/v2/web/r/banner-get-stronger-720.avif 720w, ../images/v2/web/r/banner-get-stronger-900.avif 900w, ../images/v2/web/r/banner-get-stronger-1100.avif 1100w, ../images/v2/web/r/banner-get-stronger-1300.avif 1300w, ../images/v2/web/r/banner-get-stronger-1600.avif 1600w" sizes="(max-width: 700px) min(100.0vw, 700px), (max-width: 860px) min(100.0vw, 860px), (max-width: 879px) min(100.0vw, 879px), (max-width: 1000px) min(100.0vw, 1000px), (max-width: 1280px) min(100.0vw, 1280px), calc(100.0vw)"><source type="image/webp" srcset="../images/v2/web/r/banner-get-stronger-200.webp 200w, ../images/v2/web/r/banner-get-stronger-300.webp 300w, ../images/v2/web/r/banner-get-stronger-400.webp 400w, ../images/v2/web/r/banner-get-stronger-560.webp 560w, ../images/v2/web/r/banner-get-stronger-720.webp 720w, ../images/v2/web/r/banner-get-stronger-900.webp 900w, ../images/v2/web/r/banner-get-stronger-1100.webp 1100w, ../images/v2/web/r/banner-get-stronger-1300.webp 1300w, ../images/v2/web/r/banner-get-stronger-1600.webp 1600w" sizes="(max-width: 700px) min(100.0vw, 700px), (max-width: 860px) min(100.0vw, 860px), (max-width: 879px) min(100.0vw, 879px), (max-width: 1000px) min(100.0vw, 1000px), (max-width: 1280px) min(100.0vw, 1280px), calc(100.0vw)"><img src="../images/v2/web/banner-get-stronger.jpg" alt="Levi Cox squatting with a loaded barbell" width="1133" height="453" loading="lazy" style="object-position:60% 50%"></picture>
 <div class="wrap goal-hero-in">
 <h2 class="d" id="h-get-stronger">Get stronger programs</h2>
 <p class="intro">Squat, bench, deadlift and overhead press, trained until the numbers on the bar climb. Beginners rotate through all four lifts in two or three sessions. At 4 and 5 days each lift gets its own day.</p>
@@ -613,7 +612,7 @@ a.gc:focus-visible{outline-offset:-3px}
 <div class="days" aria-hidden="true"><b>4</b><span>days a week</span></div>
 <div class="body">
 <h3 class="d"><a href="get-stronger-4-day/">Get Stronger: <span class="nw">4-Day</span> Strength Cycle</a></h3>
-<figure class="cover"><img src="../images/v2/web/cover-get-stronger-4-day.jpg" alt="Cover of the Get Stronger: 4-Day Strength Cycle PDF program" width="520" height="673" loading="lazy"></figure>
+<figure class="cover"><picture><source type="image/avif" srcset="../images/v2/web/r/cover-get-stronger-4-day-200.avif 200w, ../images/v2/web/r/cover-get-stronger-4-day-300.avif 300w, ../images/v2/web/r/cover-get-stronger-4-day-400.avif 400w, ../images/v2/web/r/cover-get-stronger-4-day-520.avif 520w" sizes="(max-width: 860px) 88px, 156px"><source type="image/webp" srcset="../images/v2/web/r/cover-get-stronger-4-day-200.webp 200w, ../images/v2/web/r/cover-get-stronger-4-day-300.webp 300w, ../images/v2/web/r/cover-get-stronger-4-day-400.webp 400w, ../images/v2/web/r/cover-get-stronger-4-day-520.webp 520w" sizes="(max-width: 860px) 88px, 156px"><img src="../images/v2/web/cover-get-stronger-4-day.jpg" alt="Cover of the Get Stronger: 4-Day Strength Cycle PDF program" width="520" height="673" loading="lazy"></picture></figure>
 <p class="tag">Four days. One main lift each. Test your best triple.</p>
 <p class="blurb">This is a proper strength cycle built around one big lift per day: squat on day 1, bench on day 2, deadlift on day 3 and overhead press on day 4.</p>
 <p class="meta">Intermediate · 10 weeks · about 60 min a session</p>
@@ -624,7 +623,7 @@ a.gc:focus-visible{outline-offset:-3px}
 <div class="days" aria-hidden="true"><b>5</b><span>days a week</span></div>
 <div class="body">
 <h3 class="d"><a href="get-stronger-5-day/">Get Stronger: <span class="nw">5-Day</span> Strength Cycle</a></h3>
-<figure class="cover"><img src="../images/v2/web/cover-get-stronger-5-day.jpg" alt="Cover of the Get Stronger: 5-Day Strength Cycle PDF program" width="520" height="673" loading="lazy"></figure>
+<figure class="cover"><picture><source type="image/avif" srcset="../images/v2/web/r/cover-get-stronger-5-day-200.avif 200w, ../images/v2/web/r/cover-get-stronger-5-day-300.avif 300w, ../images/v2/web/r/cover-get-stronger-5-day-400.avif 400w, ../images/v2/web/r/cover-get-stronger-5-day-520.avif 520w" sizes="(max-width: 860px) 88px, 156px"><source type="image/webp" srcset="../images/v2/web/r/cover-get-stronger-5-day-200.webp 200w, ../images/v2/web/r/cover-get-stronger-5-day-300.webp 300w, ../images/v2/web/r/cover-get-stronger-5-day-400.webp 400w, ../images/v2/web/r/cover-get-stronger-5-day-520.webp 520w" sizes="(max-width: 860px) 88px, 156px"><img src="../images/v2/web/cover-get-stronger-5-day.jpg" alt="Cover of the Get Stronger: 5-Day Strength Cycle PDF program" width="520" height="673" loading="lazy"></picture></figure>
 <p class="tag">Five days. Full strength cycle. Test your best triple.</p>
 <p class="blurb">Five days gives each of the big lifts a dedicated session and adds a volume day to keep the technique sharp while the heavy days stay heavy.</p>
 <p class="meta">Intermediate · 12 weeks · about 55 min a session</p>
@@ -635,7 +634,7 @@ a.gc:focus-visible{outline-offset:-3px}
 </div>
 </section><section class="goal" id="lose-fat" aria-labelledby="h-lose-fat">
 <div class="goal-hero">
-<img src="../images/v2/web/banner-lose-fat.jpg" alt="Levi Cox hitting a heavy bag during a conditioning session" width="1133" height="453" loading="lazy" style="object-position:70% 50%">
+<picture><source type="image/avif" srcset="../images/v2/web/r/banner-lose-fat-200.avif 200w, ../images/v2/web/r/banner-lose-fat-300.avif 300w, ../images/v2/web/r/banner-lose-fat-400.avif 400w, ../images/v2/web/r/banner-lose-fat-560.avif 560w, ../images/v2/web/r/banner-lose-fat-720.avif 720w, ../images/v2/web/r/banner-lose-fat-900.avif 900w, ../images/v2/web/r/banner-lose-fat-1100.avif 1100w, ../images/v2/web/r/banner-lose-fat-1300.avif 1300w, ../images/v2/web/r/banner-lose-fat-1600.avif 1600w" sizes="(max-width: 700px) min(100.0vw, 700px), (max-width: 860px) min(100.0vw, 860px), (max-width: 879px) min(100.0vw, 879px), (max-width: 1000px) min(100.0vw, 1000px), (max-width: 1280px) min(100.0vw, 1280px), calc(100.0vw)"><source type="image/webp" srcset="../images/v2/web/r/banner-lose-fat-200.webp 200w, ../images/v2/web/r/banner-lose-fat-300.webp 300w, ../images/v2/web/r/banner-lose-fat-400.webp 400w, ../images/v2/web/r/banner-lose-fat-560.webp 560w, ../images/v2/web/r/banner-lose-fat-720.webp 720w, ../images/v2/web/r/banner-lose-fat-900.webp 900w, ../images/v2/web/r/banner-lose-fat-1100.webp 1100w, ../images/v2/web/r/banner-lose-fat-1300.webp 1300w, ../images/v2/web/r/banner-lose-fat-1600.webp 1600w" sizes="(max-width: 700px) min(100.0vw, 700px), (max-width: 860px) min(100.0vw, 860px), (max-width: 879px) min(100.0vw, 879px), (max-width: 1000px) min(100.0vw, 1000px), (max-width: 1280px) min(100.0vw, 1280px), calc(100.0vw)"><img src="../images/v2/web/banner-lose-fat.jpg" alt="Levi Cox hitting a heavy bag during a conditioning session" width="1133" height="453" loading="lazy" style="object-position:70% 50%"></picture>
 <div class="wrap goal-hero-in">
 <h2 class="d" id="h-lose-fat">Lose fat programs</h2>
 <p class="intro">Lift heavy enough to hold on to your muscle while you diet, then add conditioning to burn more. Every week mixes strength work with steady cardio, intervals, circuits or sled work, and the volume builds as the weeks go on.</p>
@@ -668,7 +667,7 @@ a.gc:focus-visible{outline-offset:-3px}
 <div class="days" aria-hidden="true"><b>4</b><span>days a week</span></div>
 <div class="body">
 <h3 class="d"><a href="lose-fat-4-day/">Lose Fat: <span class="nw">4-Day</span> Strength + Conditioning</a></h3>
-<figure class="cover"><img src="../images/v2/web/cover-lose-fat-4-day.jpg" alt="Cover of the Lose Fat: 4-Day Strength + Conditioning PDF program" width="520" height="673" loading="lazy"></figure>
+<figure class="cover"><picture><source type="image/avif" srcset="../images/v2/web/r/cover-lose-fat-4-day-200.avif 200w, ../images/v2/web/r/cover-lose-fat-4-day-300.avif 300w, ../images/v2/web/r/cover-lose-fat-4-day-400.avif 400w, ../images/v2/web/r/cover-lose-fat-4-day-520.avif 520w" sizes="(max-width: 860px) 88px, 156px"><source type="image/webp" srcset="../images/v2/web/r/cover-lose-fat-4-day-200.webp 200w, ../images/v2/web/r/cover-lose-fat-4-day-300.webp 300w, ../images/v2/web/r/cover-lose-fat-4-day-400.webp 400w, ../images/v2/web/r/cover-lose-fat-4-day-520.webp 520w" sizes="(max-width: 860px) 88px, 156px"><img src="../images/v2/web/cover-lose-fat-4-day.jpg" alt="Cover of the Lose Fat: 4-Day Strength + Conditioning PDF program" width="520" height="673" loading="lazy"></picture></figure>
 <p class="tag">Four days. Keep muscle. Burn fat.</p>
 <p class="blurb">This is a fat-loss week built from four different jobs: an upper-body strength day that keeps your muscle and ends with steady-state cardio, a lower-body strength day that finishes with sled pushes, a conditioning day with a four-exercise circuit and bike intervals and a full-body density day with paired supersets and an incline walk.</p>
 <p class="meta">Intermediate · 10 weeks · about 60 min a session</p>
@@ -679,7 +678,7 @@ a.gc:focus-visible{outline-offset:-3px}
 <div class="days" aria-hidden="true"><b>5</b><span>days a week</span></div>
 <div class="body">
 <h3 class="d"><a href="lose-fat-5-day/">Lose Fat: <span class="nw">5-Day</span> Strength + Conditioning</a></h3>
-<figure class="cover"><img src="../images/v2/web/cover-lose-fat-5-day.jpg" alt="Cover of the Lose Fat: 5-Day Strength + Conditioning PDF program" width="520" height="673" loading="lazy"></figure>
+<figure class="cover"><picture><source type="image/avif" srcset="../images/v2/web/r/cover-lose-fat-5-day-200.avif 200w, ../images/v2/web/r/cover-lose-fat-5-day-300.avif 300w, ../images/v2/web/r/cover-lose-fat-5-day-400.avif 400w, ../images/v2/web/r/cover-lose-fat-5-day-520.avif 520w" sizes="(max-width: 860px) 88px, 156px"><source type="image/webp" srcset="../images/v2/web/r/cover-lose-fat-5-day-200.webp 200w, ../images/v2/web/r/cover-lose-fat-5-day-300.webp 300w, ../images/v2/web/r/cover-lose-fat-5-day-400.webp 400w, ../images/v2/web/r/cover-lose-fat-5-day-520.webp 520w" sizes="(max-width: 860px) 88px, 156px"><img src="../images/v2/web/cover-lose-fat-5-day.jpg" alt="Cover of the Lose Fat: 5-Day Strength + Conditioning PDF program" width="520" height="673" loading="lazy"></picture></figure>
 <p class="tag">Five days. Lift, burn, repeat. Built for a cut.</p>
 <p class="blurb">Five days a week gives you the full recipe for a fat-loss phase: two strength days to protect your muscle, a steady-state day with mobility for low-cost calorie burn, a density day with paired supersets and sled work and an interval day with carries and a little arm work.</p>
 <p class="meta">Intermediate · 12 weeks · about 50 min a session</p>
@@ -690,7 +689,7 @@ a.gc:focus-visible{outline-offset:-3px}
 </div>
 </section><section class="goal alt-bg" id="hybrid-performance" aria-labelledby="h-hybrid-performance">
 <div class="goal-hero">
-<img src="../images/v2/web/banner-hybrid-performance.jpg" alt="Levi Cox training on a cable machine" width="1133" height="453" loading="lazy" style="object-position:70% 50%">
+<picture><source type="image/avif" srcset="../images/v2/web/r/banner-hybrid-performance-200.avif 200w, ../images/v2/web/r/banner-hybrid-performance-300.avif 300w, ../images/v2/web/r/banner-hybrid-performance-400.avif 400w, ../images/v2/web/r/banner-hybrid-performance-560.avif 560w, ../images/v2/web/r/banner-hybrid-performance-720.avif 720w, ../images/v2/web/r/banner-hybrid-performance-900.avif 900w, ../images/v2/web/r/banner-hybrid-performance-1133.avif 1133w" sizes="(max-width: 700px) min(100.0vw, 700px), (max-width: 860px) min(100.0vw, 860px), (max-width: 879px) min(100.0vw, 879px), (max-width: 1000px) min(100.0vw, 1000px), (max-width: 1280px) min(100.0vw, 1280px), calc(100.0vw)"><source type="image/webp" srcset="../images/v2/web/r/banner-hybrid-performance-200.webp 200w, ../images/v2/web/r/banner-hybrid-performance-300.webp 300w, ../images/v2/web/r/banner-hybrid-performance-400.webp 400w, ../images/v2/web/r/banner-hybrid-performance-560.webp 560w, ../images/v2/web/r/banner-hybrid-performance-720.webp 720w, ../images/v2/web/r/banner-hybrid-performance-900.webp 900w, ../images/v2/web/r/banner-hybrid-performance-1133.webp 1133w" sizes="(max-width: 700px) min(100.0vw, 700px), (max-width: 860px) min(100.0vw, 860px), (max-width: 879px) min(100.0vw, 879px), (max-width: 1000px) min(100.0vw, 1000px), (max-width: 1280px) min(100.0vw, 1280px), calc(100.0vw)"><img src="../images/v2/web/banner-hybrid-performance.jpg" alt="Levi Cox training on a cable machine" width="1133" height="453" loading="lazy" style="object-position:70% 50%"></picture>
 <div class="wrap goal-hero-in">
 <h2 class="d" id="h-hybrid-performance">Hybrid performance programs</h2>
 <p class="intro">For people who want to lift and run in the same week. Strength days and run days share the schedule so neither wrecks the other, with easy runs, intervals, tempo work and long runs around your lifting.</p>
@@ -723,7 +722,7 @@ a.gc:focus-visible{outline-offset:-3px}
 <div class="days" aria-hidden="true"><b>4</b><span>days a week</span></div>
 <div class="body">
 <h3 class="d"><a href="hybrid-performance-4-day/">Hybrid Performance: <span class="nw">4-Day</span> Strength + Run</a></h3>
-<figure class="cover"><img src="../images/v2/web/cover-hybrid-performance-4-day.jpg" alt="Cover of the Hybrid Performance: 4-Day Strength + Run PDF program" width="520" height="673" loading="lazy"></figure>
+<figure class="cover"><picture><source type="image/avif" srcset="../images/v2/web/r/cover-hybrid-performance-4-day-200.avif 200w, ../images/v2/web/r/cover-hybrid-performance-4-day-300.avif 300w, ../images/v2/web/r/cover-hybrid-performance-4-day-400.avif 400w, ../images/v2/web/r/cover-hybrid-performance-4-day-520.avif 520w" sizes="(max-width: 860px) 88px, 156px"><source type="image/webp" srcset="../images/v2/web/r/cover-hybrid-performance-4-day-200.webp 200w, ../images/v2/web/r/cover-hybrid-performance-4-day-300.webp 300w, ../images/v2/web/r/cover-hybrid-performance-4-day-400.webp 400w, ../images/v2/web/r/cover-hybrid-performance-4-day-520.webp 520w" sizes="(max-width: 860px) 88px, 156px"><img src="../images/v2/web/cover-hybrid-performance-4-day.jpg" alt="Cover of the Hybrid Performance: 4-Day Strength + Run PDF program" width="520" height="673" loading="lazy"></picture></figure>
 <p class="tag">Four days. Two lifts, two runs. Strong and fast.</p>
 <p class="blurb">This is a hybrid week with two strength days and two run days, spaced so the hard runs and the hard lifts do not collide.</p>
 <p class="meta">Intermediate · 10 weeks · about 60 min a session</p>
@@ -734,7 +733,7 @@ a.gc:focus-visible{outline-offset:-3px}
 <div class="days" aria-hidden="true"><b>5</b><span>days a week</span></div>
 <div class="body">
 <h3 class="d"><a href="hybrid-performance-5-day/">Hybrid Performance: <span class="nw">5-Day</span> Strength + Run</a></h3>
-<figure class="cover"><img src="../images/v2/web/cover-hybrid-performance-5-day.jpg" alt="Cover of the Hybrid Performance: 5-Day Strength + Run PDF program" width="520" height="673" loading="lazy"></figure>
+<figure class="cover"><picture><source type="image/avif" srcset="../images/v2/web/r/cover-hybrid-performance-5-day-200.avif 200w, ../images/v2/web/r/cover-hybrid-performance-5-day-300.avif 300w, ../images/v2/web/r/cover-hybrid-performance-5-day-400.avif 400w, ../images/v2/web/r/cover-hybrid-performance-5-day-520.avif 520w" sizes="(max-width: 860px) 88px, 156px"><source type="image/webp" srcset="../images/v2/web/r/cover-hybrid-performance-5-day-200.webp 200w, ../images/v2/web/r/cover-hybrid-performance-5-day-300.webp 300w, ../images/v2/web/r/cover-hybrid-performance-5-day-400.webp 400w, ../images/v2/web/r/cover-hybrid-performance-5-day-520.webp 520w" sizes="(max-width: 860px) 88px, 156px"><img src="../images/v2/web/cover-hybrid-performance-5-day.jpg" alt="Cover of the Hybrid Performance: 5-Day Strength + Run PDF program" width="520" height="673" loading="lazy"></picture></figure>
 <p class="tag">Five days. Two lifts, three runs. A full hybrid week.</p>
 <p class="blurb">This is the full hybrid week: two strength days, three run days and a lot of work capacity.</p>
 <p class="meta">Intermediate · 12 weeks · about 55 min a session</p>
@@ -745,7 +744,7 @@ a.gc:focus-visible{outline-offset:-3px}
 </div>
 </section><section class="goal" id="general-fitness" aria-labelledby="h-general-fitness">
 <div class="goal-hero">
-<img src="../images/v2/web/banner-general-fitness.jpg" alt="Levi Cox doing a barbell row" width="1133" height="453" loading="lazy" style="object-position:70% 50%">
+<picture><source type="image/avif" srcset="../images/v2/web/r/banner-general-fitness-200.avif 200w, ../images/v2/web/r/banner-general-fitness-300.avif 300w, ../images/v2/web/r/banner-general-fitness-400.avif 400w, ../images/v2/web/r/banner-general-fitness-560.avif 560w, ../images/v2/web/r/banner-general-fitness-720.avif 720w, ../images/v2/web/r/banner-general-fitness-900.avif 900w, ../images/v2/web/r/banner-general-fitness-1133.avif 1133w" sizes="(max-width: 700px) min(100.0vw, 700px), (max-width: 860px) min(100.0vw, 860px), (max-width: 879px) min(100.0vw, 879px), (max-width: 1000px) min(100.0vw, 1000px), (max-width: 1280px) min(100.0vw, 1280px), calc(100.0vw)"><source type="image/webp" srcset="../images/v2/web/r/banner-general-fitness-200.webp 200w, ../images/v2/web/r/banner-general-fitness-300.webp 300w, ../images/v2/web/r/banner-general-fitness-400.webp 400w, ../images/v2/web/r/banner-general-fitness-560.webp 560w, ../images/v2/web/r/banner-general-fitness-720.webp 720w, ../images/v2/web/r/banner-general-fitness-900.webp 900w, ../images/v2/web/r/banner-general-fitness-1133.webp 1133w" sizes="(max-width: 700px) min(100.0vw, 700px), (max-width: 860px) min(100.0vw, 860px), (max-width: 879px) min(100.0vw, 879px), (max-width: 1000px) min(100.0vw, 1000px), (max-width: 1280px) min(100.0vw, 1280px), calc(100.0vw)"><img src="../images/v2/web/banner-general-fitness.jpg" alt="Levi Cox doing a barbell row" width="1133" height="453" loading="lazy" style="object-position:70% 50%"></picture>
 <div class="wrap goal-hero-in">
 <h2 class="d" id="h-general-fitness">General fitness programs</h2>
 <p class="intro">Strength, a conditioning day and time to move well, without a single narrow goal. Available as 2, 3 and 5-day programs. If you can train four days, the Build muscle and Get stronger 4-day programs also work well as a general base.</p>
@@ -778,7 +777,7 @@ a.gc:focus-visible{outline-offset:-3px}
 <div class="days" aria-hidden="true"><b>5</b><span>days a week</span></div>
 <div class="body">
 <h3 class="d"><a href="general-fitness-5-day/">General Fitness: <span class="nw">5-Day</span> Strength + Conditioning</a></h3>
-<figure class="cover"><img src="../images/v2/web/cover-general-fitness-5-day.jpg" alt="Cover of the General Fitness: 5-Day Strength + Conditioning PDF program" width="520" height="673" loading="lazy"></figure>
+<figure class="cover"><picture><source type="image/avif" srcset="../images/v2/web/r/cover-general-fitness-5-day-200.avif 200w, ../images/v2/web/r/cover-general-fitness-5-day-300.avif 300w, ../images/v2/web/r/cover-general-fitness-5-day-400.avif 400w, ../images/v2/web/r/cover-general-fitness-5-day-520.avif 520w" sizes="(max-width: 860px) 88px, 156px"><source type="image/webp" srcset="../images/v2/web/r/cover-general-fitness-5-day-200.webp 200w, ../images/v2/web/r/cover-general-fitness-5-day-300.webp 300w, ../images/v2/web/r/cover-general-fitness-5-day-400.webp 400w, ../images/v2/web/r/cover-general-fitness-5-day-520.webp 520w" sizes="(max-width: 860px) 88px, 156px"><img src="../images/v2/web/cover-general-fitness-5-day.jpg" alt="Cover of the General Fitness: 5-Day Strength + Conditioning PDF program" width="520" height="673" loading="lazy"></picture></figure>
 <p class="tag">Five days. Strength, engine and mobility.</p>
 <p class="blurb">Five days a week gives you the full general-fitness package: two strength days, a steady-state and mobility day, a full-body circuit day and an athletic pump day with carries and single-leg work.</p>
 <p class="meta">Intermediate · 12 weeks · about 55 min a session</p>
@@ -806,7 +805,7 @@ a.gc:focus-visible{outline-offset:-3px}
 
 <section class="ink about" aria-labelledby="h-about">
 <div class="wrap about-grid">
-<figure><img src="../images/v2/web/levi.jpg" alt="Levi Cox, personal trainer, standing arms crossed in the gym" width="800" height="1200" loading="lazy"></figure>
+<figure><picture><source type="image/avif" srcset="../images/v2/web/r/levi-200.avif 200w, ../images/v2/web/r/levi-300.avif 300w, ../images/v2/web/r/levi-400.avif 400w, ../images/v2/web/r/levi-560.avif 560w, ../images/v2/web/r/levi-720.avif 720w, ../images/v2/web/r/levi-800.avif 800w" sizes="(max-width: 860px) 260px, (max-width: 879px) min(33.33vw - 39px, 254px), (max-width: 1000px) min(35.0vw - 53px, 297px), (max-width: 1280px) min(15.41vw + 143px, 340px), 340px"><source type="image/webp" srcset="../images/v2/web/r/levi-200.webp 200w, ../images/v2/web/r/levi-300.webp 300w, ../images/v2/web/r/levi-400.webp 400w, ../images/v2/web/r/levi-560.webp 560w, ../images/v2/web/r/levi-720.webp 720w, ../images/v2/web/r/levi-800.webp 800w" sizes="(max-width: 860px) 260px, (max-width: 879px) min(33.33vw - 39px, 254px), (max-width: 1000px) min(35.0vw - 53px, 297px), (max-width: 1280px) min(15.41vw + 143px, 340px), 340px"><img src="../images/v2/web/levi.jpg" alt="Levi Cox, personal trainer, standing arms crossed in the gym" width="800" height="1200" loading="lazy"></picture></figure>
 <div class="stack">
 <h2 class="d" id="h-about">Written by a coach, not a template</h2>
 <p class="inkmut">I'm Levi Cox. I train clients one to one in Miami, and every program here is built the way I'd build it for them: clear sessions, steady progression and no filler.</p>

@@ -24,4 +24,15 @@
   });
   d.body.appendChild(tt);
   onScroll();w.addEventListener('scroll',onScroll,{passive:true});
+  // Prefetch internal pages on hover/touch so the next page opens near-instantly (Chromium only; others ignore it)
+  if(w.HTMLScriptElement&&HTMLScriptElement.supports&&HTMLScriptElement.supports('speculationrules')){
+    var sr=d.createElement('script');sr.type='speculationrules';
+    sr.textContent=JSON.stringify({prefetch:[{tag:'site-links',eagerness:'moderate',where:{and:[
+      {href_matches:'/*'},
+      {not:{href_matches:'/creativestudio/*'}},
+      {not:{href_matches:'/teleprompter/*'}},
+      {not:{selector_matches:'[download],[rel~=nofollow]'}}
+    ]}}]});
+    d.head.appendChild(sr);
+  }
 })();

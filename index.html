@@ -19,9 +19,8 @@
 <link rel="manifest" href="site.webmanifest">
 <link rel="stylesheet" href="site-chrome.css">
 <script>document.documentElement.className="js"</script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="preload" href="fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
 <script type="application/ld+json">{
  "@context": "https://schema.org",
  "@graph": [
@@ -169,7 +168,7 @@ p{margin:0}
 
 /* Photos */
 .strip{padding-top:64px;display:grid;grid-template-columns:repeat(4,1fr);gap:12px;align-items:start}
-.strip img:nth-child(even){margin-top:32px}
+.strip>:nth-child(even) img,.strip>img:nth-child(even){margin-top:32px}
 
 /* Programs */
 .programs{background:var(--stone);margin-top:88px}
@@ -364,7 +363,7 @@ p{margin:0}
 </div>
 <p class="mut facts">7+ years coaching · BSc Anatomy &amp; Neuroscience · Certified in personal training and nutrition</p>
 </div>
-<figure><img src="images/v2/web/armscrossed.jpg" alt="Levi Cox, personal trainer in Miami, standing arms crossed in the gym" width="900" height="1350" fetchpriority="high"></figure>
+<figure><picture><source type="image/avif" srcset="images/v2/web/r/armscrossed-200.avif 200w, images/v2/web/r/armscrossed-300.avif 300w, images/v2/web/r/armscrossed-400.avif 400w, images/v2/web/r/armscrossed-560.avif 560w, images/v2/web/r/armscrossed-720.avif 720w, images/v2/web/r/armscrossed-900.avif 900w" sizes="(max-width: 700px) min(53.53vw + 60px, 400px), (max-width: 860px) 400px, (max-width: 879px) min(88.89vw - 564px, 217px), (max-width: 1000px) min(124.17vw - 874px, 367px), (max-width: 1280px) min(11.47vw + 254px, 400px), 400px"><source type="image/webp" srcset="images/v2/web/r/armscrossed-200.webp 200w, images/v2/web/r/armscrossed-300.webp 300w, images/v2/web/r/armscrossed-400.webp 400w, images/v2/web/r/armscrossed-560.webp 560w, images/v2/web/r/armscrossed-720.webp 720w, images/v2/web/r/armscrossed-900.webp 900w" sizes="(max-width: 700px) min(53.53vw + 60px, 400px), (max-width: 860px) 400px, (max-width: 879px) min(88.89vw - 564px, 217px), (max-width: 1000px) min(124.17vw - 874px, 367px), (max-width: 1280px) min(11.47vw + 254px, 400px), 400px"><img src="images/v2/web/armscrossed.jpg" alt="Levi Cox, personal trainer in Miami, standing arms crossed in the gym" width="900" height="1350" fetchpriority="high"></picture></figure>
 </section>
 
 <section id="training" class="ink training">
@@ -384,7 +383,7 @@ p{margin:0}
 </div>
 </div>
 <div class="side rv rv-img">
-<img src="images/v2/web/row.jpg" alt="Levi Cox demonstrating a single-arm dumbbell row with strict form" width="900" height="1350" loading="lazy">
+<picture><source type="image/avif" srcset="images/v2/web/r/row-200.avif 200w, images/v2/web/r/row-300.avif 300w, images/v2/web/r/row-400.avif 400w, images/v2/web/r/row-560.avif 560w, images/v2/web/r/row-720.avif 720w, images/v2/web/r/row-900.avif 900w" sizes="(max-width: 700px) min(72.06vw - 28px, 475px), (max-width: 860px) min(71.7vw - 26px, 590px), (max-width: 879px) min(38.89vw - 68px, 273px), (max-width: 1000px) min(37.5vw - 57px, 318px), (max-width: 1280px) min(21.51vw + 103px, 378px), 378px"><source type="image/webp" srcset="images/v2/web/r/row-200.webp 200w, images/v2/web/r/row-300.webp 300w, images/v2/web/r/row-400.webp 400w, images/v2/web/r/row-560.webp 560w, images/v2/web/r/row-720.webp 720w, images/v2/web/r/row-900.webp 900w" sizes="(max-width: 700px) min(72.06vw - 28px, 475px), (max-width: 860px) min(71.7vw - 26px, 590px), (max-width: 879px) min(38.89vw - 68px, 273px), (max-width: 1000px) min(37.5vw - 57px, 318px), (max-width: 1280px) min(21.51vw + 103px, 378px), 378px"><img src="images/v2/web/row.jpg" alt="Levi Cox demonstrating a single-arm dumbbell row with strict form" width="900" height="1350" loading="lazy"></picture>
 <div class="loc">
 <div><div class="lab">Miami, FL · now</div><p class="inkmut">Elev8tion Midtown, or I come to you. <a class="lnk" href="personal-training-miami/">Personal training in Miami</a></p></div>
 <div><div class="lab">Melbourne, VIC · from January</div><p class="inkmut">Taking enquiries now.</p></div>
@@ -394,10 +393,10 @@ p{margin:0}
 </section>
 
 <section class="wrap strip rv rv-img" aria-label="Training photos">
-<img src="images/v2/web/pullup.jpg" alt="Levi Cox performing a pull-up" width="900" height="1350" loading="lazy">
-<img src="images/v2/web/dips.jpg" alt="Levi Cox doing weighted chain dips" width="900" height="1350" loading="lazy">
-<img src="images/v2/web/cable.jpg" alt="Levi Cox training chest on the cable machine" width="900" height="1350" loading="lazy">
-<img src="images/v2/web/legraise.jpg" alt="Levi Cox performing a hanging leg raise" width="900" height="1350" loading="lazy">
+<picture><source type="image/avif" srcset="images/v2/web/r/pullup-200.avif 200w, images/v2/web/r/pullup-300.avif 300w, images/v2/web/r/pullup-400.avif 400w, images/v2/web/r/pullup-560.avif 560w, images/v2/web/r/pullup-720.avif 720w, images/v2/web/r/pullup-900.avif 900w" sizes="(max-width: 860px) 190px, (max-width: 879px) min(27.78vw - 53px, 191px), (max-width: 1000px) min(25.0vw - 29px, 221px), (max-width: 1280px) min(14.34vw + 78px, 261px), 261px"><source type="image/webp" srcset="images/v2/web/r/pullup-200.webp 200w, images/v2/web/r/pullup-300.webp 300w, images/v2/web/r/pullup-400.webp 400w, images/v2/web/r/pullup-560.webp 560w, images/v2/web/r/pullup-720.webp 720w, images/v2/web/r/pullup-900.webp 900w" sizes="(max-width: 860px) 190px, (max-width: 879px) min(27.78vw - 53px, 191px), (max-width: 1000px) min(25.0vw - 29px, 221px), (max-width: 1280px) min(14.34vw + 78px, 261px), 261px"><img src="images/v2/web/pullup.jpg" alt="Levi Cox performing a pull-up" width="900" height="1350" loading="lazy"></picture>
+<picture><source type="image/avif" srcset="images/v2/web/r/dips-200.avif 200w, images/v2/web/r/dips-300.avif 300w, images/v2/web/r/dips-400.avif 400w, images/v2/web/r/dips-560.avif 560w, images/v2/web/r/dips-720.avif 720w, images/v2/web/r/dips-900.avif 900w" sizes="(max-width: 860px) 190px, (max-width: 879px) min(27.78vw - 53px, 191px), (max-width: 1000px) min(25.0vw - 29px, 221px), (max-width: 1280px) min(14.34vw + 78px, 261px), 261px"><source type="image/webp" srcset="images/v2/web/r/dips-200.webp 200w, images/v2/web/r/dips-300.webp 300w, images/v2/web/r/dips-400.webp 400w, images/v2/web/r/dips-560.webp 560w, images/v2/web/r/dips-720.webp 720w, images/v2/web/r/dips-900.webp 900w" sizes="(max-width: 860px) 190px, (max-width: 879px) min(27.78vw - 53px, 191px), (max-width: 1000px) min(25.0vw - 29px, 221px), (max-width: 1280px) min(14.34vw + 78px, 261px), 261px"><img src="images/v2/web/dips.jpg" alt="Levi Cox doing weighted chain dips" width="900" height="1350" loading="lazy"></picture>
+<picture><source type="image/avif" srcset="images/v2/web/r/cable-200.avif 200w, images/v2/web/r/cable-300.avif 300w, images/v2/web/r/cable-400.avif 400w, images/v2/web/r/cable-560.avif 560w, images/v2/web/r/cable-720.avif 720w, images/v2/web/r/cable-900.avif 900w" sizes="(max-width: 860px) 190px, (max-width: 879px) min(27.78vw - 53px, 191px), (max-width: 1000px) min(25.0vw - 29px, 221px), (max-width: 1280px) min(14.34vw + 78px, 261px), 261px"><source type="image/webp" srcset="images/v2/web/r/cable-200.webp 200w, images/v2/web/r/cable-300.webp 300w, images/v2/web/r/cable-400.webp 400w, images/v2/web/r/cable-560.webp 560w, images/v2/web/r/cable-720.webp 720w, images/v2/web/r/cable-900.webp 900w" sizes="(max-width: 860px) 190px, (max-width: 879px) min(27.78vw - 53px, 191px), (max-width: 1000px) min(25.0vw - 29px, 221px), (max-width: 1280px) min(14.34vw + 78px, 261px), 261px"><img src="images/v2/web/cable.jpg" alt="Levi Cox training chest on the cable machine" width="900" height="1350" loading="lazy"></picture>
+<picture><source type="image/avif" srcset="images/v2/web/r/legraise-200.avif 200w, images/v2/web/r/legraise-300.avif 300w, images/v2/web/r/legraise-400.avif 400w, images/v2/web/r/legraise-560.avif 560w, images/v2/web/r/legraise-720.avif 720w, images/v2/web/r/legraise-900.avif 900w" sizes="(max-width: 860px) 190px, (max-width: 879px) min(27.78vw - 53px, 191px), (max-width: 1000px) min(25.0vw - 29px, 221px), (max-width: 1280px) min(14.34vw + 78px, 261px), 261px"><source type="image/webp" srcset="images/v2/web/r/legraise-200.webp 200w, images/v2/web/r/legraise-300.webp 300w, images/v2/web/r/legraise-400.webp 400w, images/v2/web/r/legraise-560.webp 560w, images/v2/web/r/legraise-720.webp 720w, images/v2/web/r/legraise-900.webp 900w" sizes="(max-width: 860px) 190px, (max-width: 879px) min(27.78vw - 53px, 191px), (max-width: 1000px) min(25.0vw - 29px, 221px), (max-width: 1280px) min(14.34vw + 78px, 261px), 261px"><img src="images/v2/web/legraise.jpg" alt="Levi Cox performing a hanging leg raise" width="900" height="1350" loading="lazy"></picture>
 </section>
 
 <section id="coaching" class="wrap coachbox">
@@ -425,7 +424,7 @@ p{margin:0}
 <div class="lab">Online programs</div>
 <h2 class="d">Train my way,<br>anywhere.</h2>
 <p class="mut intro">Programs are PDFs you can open on any phone and follow in any gym, sold through my Stan Store. Or train in the Levi Cox Fitness <a class="lnk" href="app/">app</a>, live now with a 7-day free trial.</p>
-<figure><img src="images/v2/web/dbpress-back.jpg" alt="Levi Cox's back during a seated dumbbell shoulder press" width="900" height="1350" loading="lazy"></figure>
+<figure><picture><source type="image/avif" srcset="images/v2/web/r/dbpress-back-200.avif 200w, images/v2/web/r/dbpress-back-300.avif 300w, images/v2/web/r/dbpress-back-400.avif 400w, images/v2/web/r/dbpress-back-560.avif 560w, images/v2/web/r/dbpress-back-720.avif 720w, images/v2/web/r/dbpress-back-900.avif 900w" sizes="(max-width: 860px) 1px, 300px"><source type="image/webp" srcset="images/v2/web/r/dbpress-back-200.webp 200w, images/v2/web/r/dbpress-back-300.webp 300w, images/v2/web/r/dbpress-back-400.webp 400w, images/v2/web/r/dbpress-back-560.webp 560w, images/v2/web/r/dbpress-back-720.webp 720w, images/v2/web/r/dbpress-back-900.webp 900w" sizes="(max-width: 860px) 1px, 300px"><img src="images/v2/web/dbpress-back.jpg" alt="Levi Cox's back during a seated dumbbell shoulder press" width="900" height="1350" loading="lazy"></picture></figure>
 </div>
 <div class="rv rv-img">
 <div class="prod">
@@ -454,7 +453,7 @@ p{margin:0}
 </section>
 
 <section id="brands" class="wrap brands">
-<img class="rv rv-img" src="images/v2/web/squat.jpg" alt="Levi Cox preparing for a barbell back squat" width="1200" height="800" loading="lazy">
+<picture><source type="image/avif" srcset="images/v2/web/r/squat-200.avif 200w, images/v2/web/r/squat-300.avif 300w, images/v2/web/r/squat-400.avif 400w, images/v2/web/r/squat-560.avif 560w, images/v2/web/r/squat-720.avif 720w, images/v2/web/r/squat-900.avif 900w, images/v2/web/r/squat-1100.avif 1100w, images/v2/web/r/squat-1200.avif 1200w" sizes="(max-width: 700px) min(100.0vw - 40px, 660px), (max-width: 860px) min(100.0vw - 40px, 820px), (max-width: 879px) min(100.0vw - 597px, 282px), (max-width: 1000px) min(100.0vw - 597px, 403px), (max-width: 1280px) min(35.84vw + 46px, 504px), 504px"><source type="image/webp" srcset="images/v2/web/r/squat-200.webp 200w, images/v2/web/r/squat-300.webp 300w, images/v2/web/r/squat-400.webp 400w, images/v2/web/r/squat-560.webp 560w, images/v2/web/r/squat-720.webp 720w, images/v2/web/r/squat-900.webp 900w, images/v2/web/r/squat-1100.webp 1100w, images/v2/web/r/squat-1200.webp 1200w" sizes="(max-width: 700px) min(100.0vw - 40px, 660px), (max-width: 860px) min(100.0vw - 40px, 820px), (max-width: 879px) min(100.0vw - 597px, 282px), (max-width: 1000px) min(100.0vw - 597px, 403px), (max-width: 1280px) min(35.84vw + 46px, 504px), 504px"><img class="rv rv-img" src="images/v2/web/squat.jpg" alt="Levi Cox preparing for a barbell back squat" width="1200" height="800" loading="lazy"></picture>
 <div class="stack rv" style="gap:20px">
 <div class="lab">Content &amp; brands</div>
 <h2 class="d">Open to<br>partnerships.</h2>
@@ -473,7 +472,7 @@ p{margin:0}
 <p class="mut">I hold a BSc in Anatomy &amp; Neuroscience and certifications in personal training and nutrition coaching, with 7+ years working with clients.</p>
 <p><a class="lnk lnk-block" href="about/">Read my story</a></p>
 </div>
-<img class="rv rv-img" src="images/v2/web/boxingbag.jpg" alt="Levi Cox, fitness coach, posing beside a heavy bag in the gym" width="1200" height="800" loading="lazy">
+<picture><source type="image/avif" srcset="images/v2/web/r/boxingbag-200.avif 200w, images/v2/web/r/boxingbag-300.avif 300w, images/v2/web/r/boxingbag-400.avif 400w, images/v2/web/r/boxingbag-560.avif 560w, images/v2/web/r/boxingbag-720.avif 720w, images/v2/web/r/boxingbag-900.avif 900w, images/v2/web/r/boxingbag-1100.avif 1100w, images/v2/web/r/boxingbag-1200.avif 1200w" sizes="(max-width: 700px) min(100.0vw - 40px, 660px), (max-width: 860px) min(100.0vw - 40px, 820px), (max-width: 879px) min(50.0vw - 75px, 364px), (max-width: 1000px) min(50.0vw - 76px, 424px), (max-width: 1280px) min(28.32vw + 142px, 504px), 504px"><source type="image/webp" srcset="images/v2/web/r/boxingbag-200.webp 200w, images/v2/web/r/boxingbag-300.webp 300w, images/v2/web/r/boxingbag-400.webp 400w, images/v2/web/r/boxingbag-560.webp 560w, images/v2/web/r/boxingbag-720.webp 720w, images/v2/web/r/boxingbag-900.webp 900w, images/v2/web/r/boxingbag-1100.webp 1100w, images/v2/web/r/boxingbag-1200.webp 1200w" sizes="(max-width: 700px) min(100.0vw - 40px, 660px), (max-width: 860px) min(100.0vw - 40px, 820px), (max-width: 879px) min(50.0vw - 75px, 364px), (max-width: 1000px) min(50.0vw - 76px, 424px), (max-width: 1280px) min(28.32vw + 142px, 504px), 504px"><img class="rv rv-img" src="images/v2/web/boxingbag.jpg" alt="Levi Cox, fitness coach, posing beside a heavy bag in the gym" width="1200" height="800" loading="lazy"></picture>
 </div>
 </section>
 
