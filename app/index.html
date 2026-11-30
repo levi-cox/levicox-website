@@ -284,11 +284,13 @@ h3 { font-size: var(--fs-h3); line-height: 1.1; }
 .js .rv.rv-img.in { --d: 160ms; }
 
 /* exploded-layers loop: poster image always present, video fades in once it plays (not for reduced motion) */
-.loop-frame { position: relative; aspect-ratio: 780 / 974; border-radius: 28px; overflow: hidden; background: var(--bg); }
+.loop { min-width: 0; }
+/* phones: keep the 4:5 render inside the page gutters and about as wide as the other phone shots, centred */
+.loop-frame { position: relative; width: 100%; max-width: 340px; margin-inline: auto; aspect-ratio: 780 / 974; border-radius: 28px; overflow: hidden; background: var(--bg); }
 .loop-frame picture, .loop-frame img, .loop-v { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
 .loop-v { opacity: 0; transition: opacity var(--t-macro) var(--ease-io); }
 .loop-v.on { opacity: 1; }
-@media (min-width: 700px) { .loop-frame { aspect-ratio: 16 / 9; } }
+@media (min-width: 700px) { .loop-frame { max-width: none; aspect-ratio: 16 / 9; } }
 
 /* mobile thumb-zone Start bar */
 @media (max-width: 879px) {
