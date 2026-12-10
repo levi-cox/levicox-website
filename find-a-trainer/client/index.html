@@ -25,7 +25,7 @@
 <footer class="foot">Your details are stored privately and only shared with a trainer after you confirm the match. <a href="../#privacy">How we protect your data</a></footer>
 
 <script type="module">
-import { O, BUDGETS, MARKET, PREVIEW, sb, wizard, otpBox, reviewHTML, label, labels, budgetLabel, summarizeAvailability, toast, previewBanner, currentSession, $, LOCK_SVG } from '../assets/match.js';
+import { O, BUDGETS, MARKET, PREVIEW, sb, wizard, otpBox, reviewHTML, label, labels, budgetLabel, summarizeAvailability, toast, previewBanner, currentSession, takePending, $, LOCK_SVG } from '../assets/match.js';
 previewBanner();
 
 const hoods = O.neighborhoods[MARKET] || [];
@@ -135,7 +135,7 @@ steps[7].onShow = ({ data, root, slot, validateAll, goTo }) => {
     if (!data.consent_terms) { toast('Please accept the terms to continue', true); return; }
     const s = await currentSession();
     if (s) { submit(); return; }
-    otpBox($('#otp'), { email: data.email, role: 'client', title: 'Last step: verify your email', onDone: submit });
+    otpBox($('#otp'), { email: data.email, role: 'client', title: 'Last step: verify your email', onDone: submit, pending: true });
   };
   slot.insertAdjacentHTML('beforebegin', `<button class="btn btn-primary btn-block" id="go" type="button" style="margin-top:24px">Create my match profile →</button>`);
   $('#go').addEventListener('click', () => { $('#go').remove(); start(); });
@@ -187,10 +187,11 @@ function done() {
 
 (async () => {
   let initial = null;
+  const resume = !PREVIEW && takePending() && !!(await currentSession());
   // If signed in already (editing details), load the saved profile.
   if (!PREVIEW) {
     const s = await currentSession();
-    if (s) {
+    if (s && !resume) {
       const c = await sb();
       const [p, cl, h] = await Promise.all([
         c.from('profiles').select('*').eq('id', s.user.id).maybeSingle(),
@@ -203,6 +204,7 @@ function done() {
     }
   }
   w = wizard($('#app'), { steps, storageKey: 'lcf-match-client', initial, defaults: { trainer_gender_pref: 'any', language_pref: 'English', consent_share_health: true } });
+  if (resume) { $('#app').innerHTML = '<section class="step" style="padding:24px 0"><h1 class="d">Signed in</h1><div id="otp" style="margin-top:20px"></div></section>'; submit(); }
 })();
 </script>
 </body>

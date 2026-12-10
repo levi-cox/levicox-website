@@ -25,7 +25,7 @@
 <footer class="foot">Applications are reviewed by Levi personally. Your contact details are never shown publicly.</footer>
 
 <script type="module">
-import { O, MARKET, PREVIEW, sb, wizard, otpBox, reviewHTML, label, labels, summarizeAvailability, toast, previewBanner, currentSession, displayName, $, LOCK_SVG } from '../assets/match.js';
+import { O, MARKET, PREVIEW, sb, wizard, otpBox, reviewHTML, label, labels, summarizeAvailability, toast, previewBanner, currentSession, takePending, displayName, $, LOCK_SVG } from '../assets/match.js';
 previewBanner();
 const hoods = O.neighborhoods[MARKET] || [];
 
@@ -129,7 +129,7 @@ steps[7].onShow = ({ data, root, slot, validateAll, goTo }) => {
     if (!data.consent_terms) { toast('Please accept the terms to continue', true); return; }
     $('#go').remove();
     if (await currentSession()) return submit();
-    otpBox($('#otp'), { email: data.email, role: 'trainer', title: 'Last step: verify your email', onDone: submit });
+    otpBox($('#otp'), { email: data.email, role: 'trainer', title: 'Last step: verify your email', onDone: submit, pending: true });
   });
 };
 
@@ -175,9 +175,10 @@ function done() {
 
 (async () => {
   let initial = null;
+  const resume = !PREVIEW && takePending() && !!(await currentSession());
   if (!PREVIEW) {
     const s = await currentSession();
-    if (s) {
+    if (s && !resume) {
       const c = await sb();
       const [p, t] = await Promise.all([
         c.from('profiles').select('*').eq('id', s.user.id).maybeSingle(),
@@ -186,6 +187,7 @@ function done() {
     }
   }
   w = wizard($('#app'), { steps, storageKey: 'lcf-match-trainer', initial, defaults: { languages: ['English'], accepting_clients: true } });
+  if (resume) { $('#app').innerHTML = '<section class="step" style="padding:24px 0"><h1 class="d">Signed in</h1><div id="otp" style="margin-top:20px"></div></section>'; submit(); }
 })();
 </script>
 </body>

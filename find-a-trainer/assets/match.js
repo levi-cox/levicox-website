@@ -125,49 +125,76 @@ export async function currentSession() {
   const { data } = await c.auth.getSession(); return data.session;
 }
 
-export function otpBox(container, { email, role, onDone, title = 'Verify your email', create = true }) {
+// Supabase emails either a sign-in link or a 6-digit code (code needs a custom
+// email template). Both work: the link brings the person back to this page signed in.
+export const PENDING_KEY = 'lcf-match-pending';
+export function otpBox(container, { email, role, onDone, title = 'Verify your email', create = true, pending = null }) {
   let sent = false;
   container.innerHTML = `
     <div class="otp" role="group" aria-labelledby="otp-t">
       <p class="lab" id="otp-t">${esc(title)}</p>
       <div class="field"><label for="otp-email">Email</label><input id="otp-email" type="email" autocomplete="email" inputmode="email" value="${esc(email || '')}"></div>
-      <div class="field" id="otp-code-wrap" hidden><label for="otp-code">6-digit code</label><p class="help">Check your inbox (and spam). The code expires in an hour.</p><input id="otp-code" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*"></div>
+      <div id="otp-sent" hidden>
+        <p class="note ok" style="margin:0"><b>Check your inbox</b> (and spam). Tap the sign-in link in the email on this device and you'll come straight back here.</p>
+        <details style="margin-top:10px"><summary class="linkbtn" style="display:inline-flex">Got a 6-digit code instead?</summary>
+          <div class="field" style="margin-top:8px"><label for="otp-code" class="sr">6-digit code</label><input id="otp-code" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="000000"></div>
+        </details>
+      </div>
       <p class="err" id="otp-err" role="alert" hidden></p>
-      <button class="btn btn-dark btn-block" id="otp-go" type="button">Send my code</button>
-      <button class="linkbtn" id="otp-resend" type="button" hidden>Resend code</button>
+      <button class="btn btn-dark btn-block" id="otp-go" type="button">Email me a sign-in link</button>
+      <button class="linkbtn" id="otp-resend" type="button" hidden>Resend email</button>
     </div>`;
-  const go = $('#otp-go', container), err = $('#otp-err', container), codeWrap = $('#otp-code-wrap', container), code = $('#otp-code', container), em = $('#otp-email', container), resend = $('#otp-resend', container);
+  const go = $('#otp-go', container), err = $('#otp-err', container), sentBox = $('#otp-sent', container), code = $('#otp-code', container), em = $('#otp-email', container), resend = $('#otp-resend', container);
   const showErr = m => { err.textContent = m; err.hidden = !m; };
   async function send() {
     const e = em.value.trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e)) return showErr('Enter a valid email address.');
     showErr(''); go.disabled = true; go.textContent = 'Sending…';
+    if (pending) { try { localStorage.setItem(PENDING_KEY, JSON.stringify({ page: location.pathname, at: Date.now() })); } catch { } }
     if (PREVIEW) { await new Promise(r => setTimeout(r, 500)); }
     else {
       const c = await sb();
-      const { error } = await c.auth.signInWithOtp({ email: e, options: { shouldCreateUser: create, data: { role } } });
-      if (error) { go.disabled = false; go.textContent = 'Send my code'; return showErr(!create && /signup|not allowed|not found/i.test(error.message) ? 'No account with that email yet. Sign up as a client or trainer first.' : error.message); }
+      const { error } = await c.auth.signInWithOtp({ email: e, options: { shouldCreateUser: create, data: { role }, emailRedirectTo: location.origin + location.pathname } });
+      if (error) {
+        go.disabled = false; go.textContent = 'Email me a sign-in link';
+        const m = error.message || '';
+        return showErr(!create && /signup|not allowed|not found/i.test(m) ? 'No account with that email yet. Sign up as a client or trainer first.'
+          : /rate|too many|seconds/i.test(m) ? 'Too many emails in a short time. Wait a minute and try again.' : m);
+      }
     }
-    sent = true; codeWrap.hidden = false; resend.hidden = false; em.readOnly = true;
-    go.disabled = false; go.textContent = 'Verify & continue'; code.focus();
-    toast(PREVIEW ? 'Preview: enter any 6 digits' : `Code sent to ${e}`);
+    sent = true; sentBox.hidden = false; resend.hidden = false; em.readOnly = true;
+    go.disabled = false; go.textContent = 'Verify code'; go.hidden = true;
+    toast(PREVIEW ? 'Preview: open the code box and enter any 6 digits' : `Email sent to ${e}`);
+    if (!PREVIEW) {
+      const c = await sb();
+      c.auth.onAuthStateChange((evt, s) => { if (evt === 'SIGNED_IN' && s && !container._done) { container._done = true; onDone && onDone(e); } });
+    }
   }
   async function verify() {
     const t = code.value.replace(/\D/g, '');
     if (t.length !== 6) return showErr('Enter the 6-digit code from your email.');
-    showErr(''); go.disabled = true; go.textContent = 'Checking…';
+    showErr('');
     if (!PREVIEW) {
       const c = await sb();
       const { error } = await c.auth.verifyOtp({ email: em.value.trim(), token: t, type: 'email' });
-      if (error) { go.disabled = false; go.textContent = 'Verify & continue'; return showErr('That code didn\'t work. Check it or resend a new one.'); }
+      if (error) return showErr('That code didn\'t work. Check it or resend a new email.');
     }
-    go.textContent = 'Verified ✓';
+    if (container._done) return; container._done = true;
     onDone && onDone(em.value.trim());
   }
   go.addEventListener('click', () => sent ? verify() : send());
   code.addEventListener('input', () => { code.value = code.value.replace(/\D/g, '').slice(0, 6); if (code.value.length === 6) verify(); });
   resend.addEventListener('click', () => { sent = false; em.readOnly = false; send(); });
   em.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } });
+}
+
+// Did this person just come back from a sign-in link sent while submitting a form on this page?
+export function takePending() {
+  try {
+    const p = JSON.parse(localStorage.getItem(PENDING_KEY) || 'null');
+    if (p && p.page === location.pathname && Date.now() - p.at < 24 * 36e5) { localStorage.removeItem(PENDING_KEY); return true; }
+  } catch { }
+  return false;
 }
 
 // ---------------------------------------------------------------------------
