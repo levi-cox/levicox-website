@@ -135,13 +135,10 @@ export function otpBox(container, { email, role, onDone, title = 'Verify your em
       <p class="lab" id="otp-t">${esc(title)}</p>
       <div class="field"><label for="otp-email">Email</label><input id="otp-email" type="email" autocomplete="email" inputmode="email" value="${esc(email || '')}"></div>
       <div id="otp-sent" hidden>
-        <p class="note ok" style="margin:0"><b>Check your inbox</b> (and spam). Tap the sign-in link in the email on this device and you'll come straight back here.</p>
-        <details style="margin-top:10px"><summary class="linkbtn" style="display:inline-flex">Got a 6-digit code instead?</summary>
-          <div class="field" style="margin-top:8px"><label for="otp-code" class="sr">6-digit code</label><input id="otp-code" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="000000"></div>
-        </details>
+        <div class="field"><label for="otp-code">6-digit code</label><p class="help">Check your inbox (and spam). You can also tap the button in the email on this device.</p><input id="otp-code" class="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" pattern="[0-9]*" placeholder="000000"></div>
       </div>
       <p class="err" id="otp-err" role="alert" hidden></p>
-      <button class="btn btn-dark btn-block" id="otp-go" type="button">Email me a sign-in link</button>
+      <button class="btn btn-dark btn-block" id="otp-go" type="button">Email me a code</button>
       <button class="linkbtn" id="otp-resend" type="button" hidden>Resend email</button>
     </div>`;
   const go = $('#otp-go', container), err = $('#otp-err', container), sentBox = $('#otp-sent', container), code = $('#otp-code', container), em = $('#otp-email', container), resend = $('#otp-resend', container);
@@ -156,15 +153,15 @@ export function otpBox(container, { email, role, onDone, title = 'Verify your em
       const c = await sb();
       const { error } = await c.auth.signInWithOtp({ email: e, options: { shouldCreateUser: create, data: { role }, emailRedirectTo: location.origin + location.pathname } });
       if (error) {
-        go.disabled = false; go.textContent = 'Email me a sign-in link';
+        go.disabled = false; go.textContent = 'Email me a code';
         const m = error.message || '';
         return showErr(!create && /signup|not allowed|not found/i.test(m) ? 'No account with that email yet. Sign up as a client or trainer first.'
           : /rate|too many|seconds/i.test(m) ? 'Too many emails in a short time. Wait a minute and try again.' : m);
       }
     }
     sent = true; sentBox.hidden = false; resend.hidden = false; em.readOnly = true;
-    go.disabled = false; go.textContent = 'Verify code'; go.hidden = true;
-    toast(PREVIEW ? 'Preview: open the code box and enter any 6 digits' : `Email sent to ${e}`);
+    go.disabled = false; go.textContent = 'Verify & continue'; code.focus();
+    toast(PREVIEW ? 'Preview: enter any 6 digits' : `Code sent to ${e}`);
     if (!PREVIEW) {
       const c = await sb();
       c.auth.onAuthStateChange((evt, s) => { if (evt === 'SIGNED_IN' && s && !container._done) { container._done = true; onDone && onDone(e); } });
