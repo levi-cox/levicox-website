@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Join as a trainer | Levi Cox Fitness</title>
+<meta name="description" content="Apply to join the Levi Cox Fitness trainer network in Miami. Get matched with pre-screened clients who fit your specialty, schedule and rates.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F2F0EB">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="preload" href="../../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../assets/match.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="mhead">
+    <a href="../" aria-label="Back to Find a Trainer"><img src="../../images/v2/lockup.svg" alt="Levi Cox Fitness" width="129" height="44"></a>
+    <div class="right"><a class="linkbtn" href="../dashboard/">Sign in</a></div>
+  </header>
+  <main id="app" aria-live="polite"><noscript><p>This form needs JavaScript turned on.</p></noscript></main>
+</div>
+<footer class="foot">Applications are reviewed by Levi personally. Your contact details are never shown publicly.</footer>
+
+<script type="module">
+import { O, MARKET, PREVIEW, sb, wizard, otpBox, reviewHTML, label, labels, summarizeAvailability, toast, previewBanner, currentSession, displayName, $, LOCK_SVG } from '../assets/match.js';
+previewBanner();
+const hoods = O.neighborhoods[MARKET] || [];
+
+const steps = [
+  { title: 'Apply to the trainer network', sub: 'We send you pre-screened clients who fit your specialties, area, schedule and rates. You choose who you take on. About 6 minutes.',
+    fields: [
+      { name: 'full_name', type: 'text', label: 'Full name', required: true, auto: 'name' },
+      { type: 'row', fields: [
+        { name: 'email', type: 'email', label: 'Email', required: true, auto: 'email', inputmode: 'email' },
+        { name: 'phone', type: 'tel', label: 'Mobile', required: true, auto: 'tel', inputmode: 'tel' } ] },
+      { name: 'preferred_contact', type: 'cards', label: 'How should new clients reach you?', required: true, options: O.contact },
+      { type: 'row', fields: [
+        { name: 'instagram', type: 'text', label: 'Instagram handle', placeholder: '@yourhandle' },
+        { name: 'gender', type: 'select', label: 'Gender', required: true, options: O.gender, help: 'Some clients ask for a specific trainer gender.' } ] },
+      { name: 'languages', type: 'chips', label: 'Languages you coach in', required: true, options: O.languages },
+    ] },
+
+  { title: 'Credentials', sub: 'We verify certifications before approving a profile.',
+    fields: [
+      { name: 'years_experience', type: 'cards', label: 'Years coaching clients', required: true, string: true, options: [['<1','Under 1'],['1-2','1–2'],['3-5','3–5'],['6-10','6–10'],['10+','10+']] },
+      { name: 'certifications', type: 'chips', label: 'Certifications', required: true, options: O.certs },
+      { name: 'cert_details', type: 'text', label: 'Cert numbers or other qualifications', placeholder: 'e.g. NASM #12345, BSc Kinesiology (FIU)' },
+      { type: 'row', fields: [
+        { name: 'has_insurance', type: 'yesno', label: 'Professional liability insurance?', required: true },
+        { name: 'cpr_certified', type: 'yesno', label: 'Current CPR/AED?', required: true } ] },
+      { name: 'website', type: 'url', label: 'Website (optional)', placeholder: 'https://' },
+    ] },
+
+  { title: 'What you coach best', sub: 'Be selective. Picking only your real strengths gets you better-fit clients.',
+    fields: [
+      { name: 'specialties', type: 'chips', label: 'Goals you specialise in', required: true, options: O.goals.map(g => [g[0], g[1]]), maxPick: 5, help: 'Pick up to 5.' },
+      { name: 'populations', type: 'chips', label: 'Client groups you\'re experienced with', options: O.populations },
+      { name: 'injury_experience', type: 'chips', label: 'Injuries you\'re confident training around', options: O.injury_areas, help: 'We use this to match clients who report these areas.' },
+      { name: 'coaching_styles', type: 'chips', label: 'Your coaching style', required: true, options: O.styles, maxPick: 3, help: 'Up to 3. How would your clients describe you?' },
+    ] },
+
+  { title: 'Where you train',
+    fields: [
+      { name: 'formats', type: 'chips', label: 'Session formats you offer', required: true, options: O.formats.map(f => [f[0], f[1]]), rerender: true },
+      { name: 'gyms', type: 'text', label: 'Gyms you can train clients at', placeholder: 'e.g. Elev8tion Midtown, Anatomy Midtown', showIf: d => (d.formats || []).includes('gym') },
+      { name: 'service_areas', type: 'chips', label: 'Neighborhoods you cover', required: true, options: hoods.map(h => [h, h]), help: 'Where you can realistically train clients in person.' },
+      { name: 'travels', type: 'yesno', label: 'Will you travel to clients\' homes or building gyms?', required: true },
+    ] },
+
+  { title: 'Your availability', sub: 'Times you could take NEW clients. You can update this any time from your dashboard.',
+    fields: [
+      { name: 'availability', type: 'grid', label: 'Open slots', required: true, minPick: 3 },
+      { type: 'row', fields: [
+        { name: 'accepting_clients', type: 'yesno', label: 'Taking new clients now?', required: true },
+        { name: 'max_new_clients', type: 'select', label: 'New clients per month', options: [['1','1'],['2','2'],['3','3'],['5','4–5'],['10','6+']] } ] },
+    ] },
+
+  { title: 'Rates', sub: 'Shown to clients only after you accept an intro. Used to match budget.',
+    fields: [
+      { type: 'row', fields: [
+        { name: 'rate_min', type: 'number', label: 'Lowest per-session rate ($)', required: true, min: 20, max: 500, inputmode: 'numeric', help: 'e.g. your package rate' },
+        { name: 'rate_max', type: 'number', label: 'Standard single session ($)', required: true, min: 20, max: 500, inputmode: 'numeric',
+          validate: (v, d) => v && d.rate_min && Number(v) < Number(d.rate_min) ? 'Should be at least your lowest rate.' : '' } ] },
+      { type: 'row', fields: [
+        { name: 'offers_packages', type: 'yesno', label: 'Offer packages?' },
+        { name: 'offers_free_consult', type: 'yesno', label: 'Free first consult?' } ] },
+    ] },
+
+  { title: 'Your profile', sub: 'This is what a matched client sees before confirming you, so make it count.',
+    fields: [
+      { name: 'photo_url', type: 'file', label: 'Profile photo', help: 'Clear, well-lit, face visible. JPG/PNG under 5 MB.' },
+      { name: 'headline', type: 'text', label: 'Headline', required: true, maxlength: 80, placeholder: 'e.g. Strength coach for busy professionals & back-pain comebacks' },
+      { name: 'bio', type: 'textarea', label: 'Short bio', required: true, maxlength: 700, placeholder: 'Who you help, how you coach, and a result you\'re proud of. Write it like you\'re talking to the client.',
+        validate: v => v && v.length < 120 ? 'Give clients a bit more: at least 120 characters.' : '' },
+    ] },
+
+  { title: 'Review & submit', final: true, sub: 'Check your details, then verify your email to send the application.',
+    fields: [
+      { name: 'consent_terms', type: 'check', required: true, html: 'I confirm my credentials are accurate and agree to credential verification and the <a href="../#terms" target="_blank">trainer terms</a>. I keep client health information confidential and only use it to train them safely.' },
+    ] },
+];
+
+const PROFILE = ['full_name', 'phone', 'preferred_contact', 'instagram'];
+const TRAINER = ['gender','languages','years_experience','certifications','cert_details','has_insurance','cpr_certified','website','specialties','populations','injury_experience','coaching_styles','formats','gyms','service_areas','travels','availability','accepting_clients','max_new_clients','rate_min','rate_max','offers_packages','offers_free_consult','headline','bio','consent_terms'];
+const pick = (d, keys) => Object.fromEntries(keys.filter(k => d[k] !== undefined).map(k => [k, d[k]]));
+const yn = v => v === true ? 'Yes' : v === false ? 'No' : '';
+
+const reviewGroups = [
+  { title: 'You', step: 0, rows: [['Name', d => d.full_name], ['Email', d => d.email], ['Mobile', d => d.phone], ['Instagram', d => d.instagram], ['Languages', d => (d.languages || []).join(', ')]] },
+  { title: 'Credentials', step: 1, rows: [['Experience', d => d.years_experience && `${d.years_experience} yrs`], ['Certs', d => (d.certifications || []).join(', ')], ['Insurance', d => yn(d.has_insurance)], ['CPR/AED', d => yn(d.cpr_certified)]] },
+  { title: 'Coaching', step: 2, rows: [['Specialties', d => labels('goals', d.specialties).join(', ')], ['Groups', d => labels('populations', d.populations).join(', ')], ['Injuries', d => labels('injury_areas', d.injury_experience).join(', ')], ['Style', d => labels('styles', d.coaching_styles).join(', ')]] },
+  { title: 'Where', step: 3, rows: [['Formats', d => labels('formats', d.formats).join(', ')], ['Gyms', d => d.gyms], ['Areas', d => (d.service_areas || []).join(', ')], ['Travels', d => yn(d.travels)]] },
+  { title: 'Availability', step: 4, rows: [['Open slots', d => summarizeAvailability(d.availability)], ['Taking clients', d => yn(d.accepting_clients)]] },
+  { title: 'Rates', step: 5, rows: [['Range', d => d.rate_min && `$${d.rate_min}–$${d.rate_max} / session`], ['Packages', d => yn(d.offers_packages)], ['Free consult', d => yn(d.offers_free_consult)]] },
+  { title: 'Profile', step: 6, rows: [['Headline', d => d.headline], ['Bio', d => d.bio]] },
+];
+
+let w;
+steps[7].after = d => reviewHTML(reviewGroups, d);
+steps[7].onShow = ({ data, root, slot, validateAll, goTo }) => {
+  root.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => goTo(Number(b.dataset.jump))));
+  slot.innerHTML = '<div id="otp"></div>';
+  slot.insertAdjacentHTML('beforebegin', '<button class="btn btn-primary btn-block" id="go" type="button" style="margin-top:24px">Submit application →</button>');
+  $('#go').addEventListener('click', async () => {
+    const bad = validateAll(); if (bad >= 0) { toast('A few answers are missing'); goTo(bad); return; }
+    if (!data.consent_terms) { toast('Please accept the terms to continue', true); return; }
+    $('#go').remove();
+    if (await currentSession()) return submit();
+    otpBox($('#otp'), { email: data.email, role: 'trainer', title: 'Last step: verify your email', onDone: submit });
+  });
+};
+
+async function submit() {
+  const d = w.data;
+  const box = $('#otp'); if (box) box.innerHTML = '<p class="note">Sending your application…</p>';
+  if (PREVIEW) { await new Promise(r => setTimeout(r, 600)); return done(); }
+  try {
+    const c = await sb();
+    const { data: { user } } = await c.auth.getUser();
+    const { data: prof } = await c.from('profiles').select('role').eq('id', user.id).single();
+    if (prof && prof.role === 'client') throw new Error('This email already has a client profile. Use a different email for your trainer account.');
+    let r = await c.from('profiles').update(pick(d, PROFILE)).eq('id', user.id); if (r.error) throw r.error;
+    const row = { id: user.id, market: MARKET, display_name: displayName(d.full_name), ...pick(d, TRAINER), consent_at: new Date().toISOString() };
+    const file = w.files.photo_url;
+    if (file) {
+      const ext = (file.name.split('.').pop() || 'jpg').toLowerCase();
+      const path = `${user.id}/profile-${Date.now()}.${ext}`;
+      const up = await c.storage.from('trainer-photos').upload(path, file, { upsert: true, contentType: file.type });
+      if (up.error) throw up.error;
+      row.photo_url = c.storage.from('trainer-photos').getPublicUrl(path).data.publicUrl;
+    } else if (d.photo_url) row.photo_url = d.photo_url;
+    r = await c.from('trainers').upsert(row); if (r.error) throw r.error;
+    done();
+  } catch (e) {
+    console.error(e);
+    if (box) box.innerHTML = `<p class="note bad">${e.message || 'Something went wrong.'} <button class="linkbtn" id="retry" type="button">Try again</button></p>`;
+    $('#retry') && $('#retry').addEventListener('click', submit);
+  }
+}
+
+function done() {
+  w.clear();
+  $('#app').innerHTML = `
+    <section class="step" style="padding:24px 0 40px">
+      <p class="lab" style="color:var(--signal-ink)">Application received</p>
+      <h1 class="d" id="t" tabindex="-1" style="margin-top:10px">Thanks, we'll be in touch.</h1>
+      <p class="sub">Levi reviews every application personally and verifies certifications, usually within 3 business days. Once approved you'll start receiving intro requests in your dashboard. You'll see each client's goals, area, schedule and budget before you accept, with no obligation.</p>
+      <a class="btn btn-primary btn-block" style="margin-top:28px" href="../dashboard/${PREVIEW ? '?demo=trainer' : ''}">Go to my dashboard →</a>
+    </section>`;
+  $('#t').focus();
+}
+
+(async () => {
+  let initial = null;
+  if (!PREVIEW) {
+    const s = await currentSession();
+    if (s) {
+      const c = await sb();
+      const [p, t] = await Promise.all([
+        c.from('profiles').select('*').eq('id', s.user.id).maybeSingle(),
+        c.from('trainers').select('*').eq('id', s.user.id).maybeSingle()]);
+      initial = t.data ? { ...(p.data || {}), ...t.data } : (p.data ? { email: p.data.email } : null);
+    }
+  }
+  w = wizard($('#app'), { steps, storageKey: 'lcf-match-trainer', initial, defaults: { languages: ['English'], accepting_clients: true } });
+})();
+</script>
+</body>
+</html>
