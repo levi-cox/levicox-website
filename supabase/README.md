@@ -51,3 +51,11 @@ Score weights: location 20 · schedule overlap 20 · goals 25 · injury experien
 - **Email alerts:** use Database → Webhooks on `matches` (status changes) and `clients`/`trainers` (inserts) to call a small Edge Function that sends Resend emails, for example "New intro waiting" or "A trainer accepted you".
 - **New cities:** add a neighborhood list to `O.neighborhoods` in `assets/match.js`, then set `MARKET` per page. The `market` column already scopes matching.
 - **Payments / booking:** link each trainer's Cal.com or Stripe link from their profile once connected.
+
+## New-submission email alerts
+
+New rows in `clients` and `trainers` fire `notify_new_submission()`, which posts a
+short summary (contact details and form answers, no health data) via `pg_net` to the
+Zapier workflow "Find a Trainer: new submission alert". Zapier emails it to
+levicoxfitness@gmail.com. Re-submitting a form updates the row and does not alert again.
+A webhook failure is swallowed so it can never block a sign-up.

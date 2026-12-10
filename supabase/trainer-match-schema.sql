@@ -543,3 +543,64 @@ create policy "trainer photos update" on storage.objects for update to authentic
   using (bucket_id = 'trainer-photos' and (storage.foldername(name))[1] = auth.uid()::text);
 create policy "trainer photos delete" on storage.objects for delete to authenticated
   using (bucket_id = 'trainer-photos' and (storage.foldername(name))[1] = auth.uid()::text);
+
+-- ---------------------------------------------------------------------------
+-- New-submission email alerts
+-- On the first insert into clients or trainers, post a short summary to a
+-- Zapier webhook, which emails Levi. Uses pg_net (async, never blocks the
+-- insert). Health details (client_health, injury areas) are never sent.
+-- ---------------------------------------------------------------------------
+create extension if not exists pg_net with schema extensions;
+
+create or replace function public.notify_new_submission()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare
+  p public.profiles%rowtype;
+  payload jsonb;
+begin
+  select * into p from public.profiles where id = new.id;
+
+  if tg_table_name = 'clients' then
+    payload := jsonb_build_object(
+      'type', 'client',
+      'submitted_at', new.created_at,
+      'name', p.full_name, 'email', p.email, 'phone', p.phone,
+      'preferred_contact', p.preferred_contact,
+      'primary_goal', new.primary_goal, 'neighborhood', new.neighborhood,
+      'formats', to_jsonb(new.formats), 'sessions_per_week', new.sessions_per_week,
+      'start_timeline', new.start_timeline, 'budget_max', new.budget_max);
+  else
+    payload := jsonb_build_object(
+      'type', 'trainer',
+      'submitted_at', new.created_at,
+      'name', p.full_name, 'email', p.email, 'phone', p.phone,
+      'preferred_contact', p.preferred_contact,
+      'headline', new.headline, 'years_experience', new.years_experience,
+      'certifications', to_jsonb(new.certifications),
+      'service_areas', to_jsonb(new.service_areas), 'formats', to_jsonb(new.formats),
+      'rate_min', new.rate_min, 'rate_max', new.rate_max);
+  end if;
+
+  perform net.http_post(
+    url := 'https://hooks.zapier.com/hooks/catch/10970907/Htc1Cmvha6xNxPgl/',
+    body := payload,
+    headers := '{"Content-Type": "application/json"}'::jsonb);
+  return new;
+exception when others then
+  return new;  -- an alert failure must never block a sign-up
+end;
+$$;
+
+revoke all on function public.notify_new_submission() from public, anon, authenticated;
+
+drop trigger if exists clients_notify_new on public.clients;
+create trigger clients_notify_new after insert on public.clients
+  for each row execute function public.notify_new_submission();
+
+drop trigger if exists trainers_notify_new on public.trainers;
+create trigger trainers_notify_new after insert on public.trainers
+  for each row execute function public.notify_new_submission();
