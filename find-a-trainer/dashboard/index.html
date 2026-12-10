@@ -1,0 +1,450 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Dashboard | Find a Trainer | Levi Cox Fitness</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#F2F0EB">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="preload" href="../../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../assets/match.css">
+</head>
+<body>
+<div class="wide">
+  <header class="mhead">
+    <a href="../" aria-label="Find a Trainer home"><img src="../../images/v2/lockup.svg" alt="Levi Cox Fitness" width="129" height="44"></a>
+    <div class="right" id="hright"></div>
+  </header>
+  <main id="app" aria-live="polite"><p class="empty">Loading…</p></main>
+</div>
+<dialog class="sheet" id="dlg"><form method="dialog" class="in" id="dlg-in"></form></dialog>
+
+<script type="module">
+import { O, PREVIEW, sb, otpBox, label, labels, slotLabel, summarizeAvailability, budgetLabel, esc, toast, previewBanner, initials, $, $$, LOCK_SVG } from '../assets/match.js';
+previewBanner();
+const app = $('#app');
+const one = x => Array.isArray(x) ? x[0] : x;
+const fmtDate = d => d ? new Date(d).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '';
+const ago = d => { if (!d) return ''; const h = (Date.now() - new Date(d)) / 36e5; return h < 1 ? 'just now' : h < 24 ? `${Math.floor(h)}h ago` : `${Math.floor(h / 24)}d ago`; };
+const tags = (arr, hl = []) => `<div class="tags">${(arr || []).map(v => `<span class="tag ${hl.includes(v) ? 'hl' : ''}">${esc(v)}</span>`).join('') || '<span class="mut">—</span>'}</div>`;
+const STATUS = {
+  suggested: ['Suggested', 'mut'], offered: ['Awaiting trainer', 'warn'], trainer_accepted: ['Awaiting client', 'sig'],
+  trainer_declined: ['Trainer declined', 'bad'], client_confirmed: ['Connected', 'ok'], client_declined: ['Client passed', 'bad'],
+  ended: ['Ended', 'mut'], withdrawn: ['Withdrawn', 'mut'],
+  pending: ['Pending review', 'warn'], approved: ['Approved', 'ok'], paused: ['Paused', 'mut'], rejected: ['Not approved', 'bad'],
+  new: ['New', 'sig'], matching: ['Matching', 'warn'], matched: ['Matched', 'ok'], closed: ['Closed', 'mut'],
+};
+const pill = s => { const [t, c] = STATUS[s] || [s, 'mut']; return `<span class="pill ${c}">${esc(t)}</span>`; };
+const shared = (a, b) => (a || []).filter(x => (b || []).includes(x));
+const contactLinks = p => {
+  if (!p) return '';
+  const tel = String(p.phone || '').replace(/[^\d+]/g, '');
+  const ig = String(p.instagram || '').replace(/^@/, '');
+  return `<div class="actions">
+    ${tel ? `<a class="btn btn-dark btn-sm" href="sms:${tel}">Text</a><a class="btn btn-ghost btn-sm" href="tel:${tel}">Call</a><a class="btn btn-ghost btn-sm" href="https://wa.me/${tel.replace('+', '')}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+    ${p.email ? `<a class="btn btn-ghost btn-sm" href="mailto:${esc(p.email)}">Email</a>` : ''}
+    ${ig ? `<a class="btn btn-ghost btn-sm" href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener">Instagram</a>` : ''}
+  </div><p class="mut" style="font-size:13px;margin-top:8px">Prefers: ${esc(label('contact', p.preferred_contact) || '—')} · ${esc(p.phone || '')} · ${esc(p.email || '')}</p>`;
+};
+
+// ---------- dialog helper ----------
+function ask({ title, body = '', field, placeholder = '', confirm = 'Confirm', danger = false }) {
+  return new Promise(res => {
+    const d = $('#dlg');
+    $('#dlg-in').innerHTML = `<h2 class="d">${esc(title)}</h2>${body ? `<p class="mut" style="margin:0">${body}</p>` : ''}
+      ${field ? `<label class="sr" for="dlg-t">${esc(field)}</label><textarea id="dlg-t" placeholder="${esc(placeholder)}" maxlength="500"></textarea>` : ''}
+      <div class="actions" style="justify-content:flex-end;margin:0"><button class="btn btn-ghost btn-sm" value="cancel">Cancel</button><button class="btn ${danger ? 'btn-dark' : 'btn-primary'} btn-sm" value="ok">${esc(confirm)}</button></div>`;
+    d.onclose = () => res(d.returnValue === 'ok' ? ($('#dlg-t') ? $('#dlg-t').value.trim() : true) : null);
+    d.showModal();
+  });
+}
+
+// ============================================================================
+// Data layer: live (Supabase) or preview (sample data)
+// ============================================================================
+const MOCK = (() => {
+  const tr = [
+    { id: 't1', status: 'approved', display_name: 'Maya R.', headline: 'Strength & fat loss for busy professionals', bio: 'Former D1 sprinter turned strength coach. I help people with packed calendars get strong, lean and pain-free in 3 sessions a week. Big on technique, progressive overload and making it fun.', photo_url: '', gender: 'woman', languages: ['English', 'Spanish'], years_experience: '6-10', certifications: ['NSCA-CSCS', 'PN'], cert_verified: true, has_insurance: true, cpr_certified: true, specialties: ['lose_fat', 'strength', 'build_muscle', 'performance'], populations: ['beginner', 'athlete'], injury_experience: ['knee', 'lower_back'], coaching_styles: ['technical', 'tough', 'data'], formats: ['gym', 'home'], gyms: 'Elev8tion Midtown', service_areas: ['Brickell', 'Downtown', 'Midtown / Wynwood', 'Edgewater'], travels: true, availability: ['mon_early', 'mon_evening', 'wed_early', 'wed_evening', 'fri_early', 'sat_morning', 'tue_morning'], accepting_clients: true, rate_min: 90, rate_max: 120, offers_packages: true, offers_free_consult: true, created_at: '2026-11-20', profiles: { full_name: 'Maya Rodriguez', email: 'maya@example.com', phone: '+13055550101', preferred_contact: 'text', instagram: '@mayalifts' } },
+    { id: 't2', status: 'approved', display_name: 'Chris T.', headline: 'Mobility, back pain & healthy ageing', bio: 'Kinesiology grad and corrective exercise specialist. Most of my clients come to me after an injury or because their back hurts sitting at a desk. Calm, patient, and I always explain the why.', photo_url: '', gender: 'man', languages: ['English'], years_experience: '3-5', certifications: ['NASM-CPT', 'NASM-CES', 'Degree'], cert_verified: true, has_insurance: true, cpr_certified: true, specialties: ['mobility', 'injury_return', 'general_health'], populations: ['older_adult', 'chronic_condition', 'beginner'], injury_experience: ['lower_back', 'shoulder', 'hip', 'neck', 'knee'], coaching_styles: ['calm', 'educational', 'supportive'], formats: ['gym', 'home', 'virtual'], gyms: 'Anatomy Midtown', service_areas: ['Coral Gables', 'Coconut Grove', 'Brickell', 'South Miami'], travels: true, availability: ['tue_midday', 'thu_midday', 'mon_morning', 'wed_morning', 'fri_morning'], accepting_clients: true, rate_min: 85, rate_max: 110, offers_packages: true, offers_free_consult: false, created_at: '2026-11-22', profiles: { full_name: 'Chris Taylor', email: 'chris@example.com', phone: '+13055550102', preferred_contact: 'email', instagram: '' } },
+    { id: 't3', status: 'pending', display_name: 'Ana P.', headline: 'Pre & postnatal strength coach', bio: 'Mom of two and certified pre/postnatal coach. I help women train confidently through pregnancy and rebuild core and pelvic floor strength afterwards.', photo_url: '', gender: 'woman', languages: ['English', 'Portuguese'], years_experience: '3-5', certifications: ['ACE-CPT', 'PrePostnatal'], cert_verified: false, has_insurance: false, cpr_certified: true, specialties: ['pre_postnatal', 'strength', 'consistency'], populations: ['prenatal', 'postnatal'], injury_experience: ['lower_back', 'hip'], coaching_styles: ['supportive', 'educational'], formats: ['home', 'outdoor', 'virtual'], gyms: '', service_areas: ['South Beach', 'Mid-Beach', 'North Beach'], travels: true, availability: ['mon_morning', 'tue_morning', 'thu_morning', 'sat_morning'], accepting_clients: true, rate_min: 80, rate_max: 100, offers_packages: false, offers_free_consult: true, created_at: '2026-12-03', profiles: { full_name: 'Ana Pereira', email: 'ana@example.com', phone: '+13055550103', preferred_contact: 'whatsapp', instagram: '@anamovesmama' } },
+  ];
+  const cl = [
+    { id: 'c1', status: 'matching', age_range: '25-34', gender: 'woman', primary_goal: 'lose_fat', goals: ['strength', 'consistency'], goal_detail: 'Drop 15 lbs before my wedding in May and actually enjoy the gym.', experience_level: 'returning', current_activity: 'Pilates once a week, walk to work.', populations: [], formats: ['gym', 'home'], neighborhood: 'Brickell', gym_name: 'Building gym', sessions_per_week: '3', session_length: '60', start_timeline: 'asap', availability: ['mon_early', 'wed_early', 'fri_early', 'sat_morning', 'tue_evening'], budget_max: 100, trainer_gender_pref: 'any', coaching_styles: ['tough', 'data'], language_pref: 'English', injury_areas: ['knee'], consent_share_health: true, created_at: '2026-12-02', profiles: { full_name: 'Sofia Martinez', email: 'sofia@example.com', phone: '+13055550111', preferred_contact: 'text' }, client_health: { injuries: [{ area: 'knee', detail: 'Meniscus tear 2023, rehabbed. Twinges on deep squats.', status: 'old', cleared: 'yes' }], parq: { heart: false, chest_pain: false, dizzy: false, chronic: false, meds: false, bone_joint: true, supervised: false }, conditions: '', emergency_name: 'Daniel Martinez', emergency_phone: '+13055550112', notes_for_trainer: 'Had a trainer who just counted reps. Want someone who programs properly.' } },
+    { id: 'c2', status: 'new', age_range: '45-54', gender: 'man', primary_goal: 'mobility', goals: ['general_health'], goal_detail: 'Play golf without my back seizing up.', experience_level: 'new', current_activity: 'Golf on weekends.', populations: ['beginner'], formats: ['home', 'virtual'], neighborhood: 'Coral Gables', sessions_per_week: '2', session_length: '45', start_timeline: '2_weeks', availability: ['tue_midday', 'thu_midday', 'sat_morning'], budget_max: 130, trainer_gender_pref: 'any', coaching_styles: ['educational', 'calm'], language_pref: 'English', injury_areas: ['lower_back'], consent_share_health: true, created_at: '2026-12-04', profiles: { full_name: 'Mark Chen', email: 'mark@example.com', phone: '+13055550113', preferred_contact: 'email' }, client_health: { injuries: [{ area: 'lower_back', detail: 'Chronic lower back tightness, flares after long flights.', status: 'chronic', cleared: 'na' }], parq: { heart: true, chest_pain: false, dizzy: false, chronic: false, meds: true, bone_joint: true, supervised: false }, conditions: 'High blood pressure, on medication.', emergency_name: 'Lisa Chen', emergency_phone: '+13055550114' } },
+    { id: 'c3', status: 'matched', age_range: '35-44', gender: 'woman', primary_goal: 'build_muscle', goals: ['strength'], experience_level: 'consistent', formats: ['gym'], neighborhood: 'Midtown / Wynwood', sessions_per_week: '3', session_length: '60', start_timeline: 'asap', availability: ['mon_evening', 'wed_evening'], budget_max: 130, trainer_gender_pref: 'woman', coaching_styles: ['technical'], language_pref: 'English', injury_areas: [], consent_share_health: true, created_at: '2026-11-25', profiles: { full_name: 'Jess Walker', email: 'jess@example.com', phone: '+13055550115', preferred_contact: 'whatsapp' }, client_health: { injuries: [], parq: {}, emergency_name: 'Tom Walker', emergency_phone: '+13055550116' } },
+  ];
+  const m = [
+    { id: 'm1', client_id: 'c1', trainer_id: 't1', score: 88, breakdown: { location: 20, availability: 13, goals: 25, injuries: 10, budget: 10, style: 10, population: 5, shared_slots: 4 }, status: 'trainer_accepted', trainer_note: 'Hey! Your goals are right in my wheelhouse. Happy to start with a free consult this week.', offered_at: '2026-12-02', created_at: '2026-12-02' },
+    { id: 'm2', client_id: 'c1', trainer_id: 't2', score: 61, breakdown: { location: 20, availability: 0, goals: 4, injuries: 10, budget: 10, style: 0, population: 5, shared_slots: 0 }, status: 'suggested', created_at: '2026-12-02' },
+    { id: 'm3', client_id: 'c3', trainer_id: 't1', score: 79, breakdown: { location: 20, availability: 6, goals: 25, injuries: 10, budget: 10, style: 5, population: 5, shared_slots: 2 }, status: 'client_confirmed', offered_at: '2026-11-26', created_at: '2026-11-26' },
+    { id: 'm4', client_id: 'c2', trainer_id: 't1', score: 40, status: 'offered', breakdown: { location: 0, availability: 0, goals: 0, injuries: 10, budget: 10, style: 0, population: 5, shared_slots: 0 }, offered_at: '2026-12-04', created_at: '2026-12-04' },
+  ];
+  return { tr, cl, m };
+})();
+
+function mockScore(c) {
+  return MOCK.tr.filter(t => t.status === 'approved' && shared(t.formats, c.formats).length).map(t => {
+    const loc = t.service_areas.includes(c.neighborhood) ? 20 : (c.formats.includes('virtual') && t.formats.includes('virtual') ? 15 : (t.travels && c.formats.includes('home') ? 10 : 0));
+    const sh = shared(t.availability, c.availability).length;
+    const goals = (t.specialties.includes(c.primary_goal) ? 13 : 0) + Math.min(shared(c.goals, t.specialties).length * 4, 12);
+    const inj = c.injury_areas.length ? Math.floor(shared(c.injury_areas, t.injury_experience).length * 10 / c.injury_areas.length) : 10;
+    const budget = c.budget_max >= t.rate_min ? 10 : c.budget_max >= t.rate_min * .85 ? 5 : 0;
+    const style = c.coaching_styles.length ? Math.min(shared(c.coaching_styles, t.coaching_styles).length * 5, 10) : 5;
+    const pop = c.populations.length ? Math.min(shared(c.populations, t.populations).length * 5, 5) : 5;
+    const b = { location: loc, availability: Math.floor(Math.min(sh, 6) * 20 / 6), goals, injuries: inj, budget, style, population: pop, shared_slots: sh };
+    return { trainer_id: t.id, score: Object.entries(b).filter(([k]) => k !== 'shared_slots').reduce((a, [, v]) => a + v, 0), breakdown: b };
+  }).sort((a, b) => b.score - a.score);
+}
+
+const api = PREVIEW ? {
+  async me() { const r = new URLSearchParams(location.search).get('demo'); return r ? { id: r === 'client' ? 'c1' : r === 'trainer' ? 't1' : 'admin', role: r, full_name: r === 'admin' ? 'Levi Cox' : r === 'client' ? 'Sofia Martinez' : 'Maya Rodriguez' } : null; },
+  async clientData(id) {
+    const c = MOCK.cl.find(x => x.id === id);
+    const ms = MOCK.m.filter(m => m.client_id === id && ['trainer_accepted', 'client_confirmed', 'client_declined', 'ended'].includes(m.status)).map(m => ({ ...m, trainers: MOCK.tr.find(t => t.id === m.trainer_id) }));
+    const contacts = Object.fromEntries(ms.filter(m => m.status === 'client_confirmed').map(m => [m.trainer_id, m.trainers.profiles]));
+    return { client: c, matches: ms, contacts };
+  },
+  async trainerData(id) {
+    const t = MOCK.tr.find(x => x.id === id);
+    const ms = MOCK.m.filter(m => m.trainer_id === id && m.status !== 'suggested').map(m => ({ ...m, clients: MOCK.cl.find(c => c.id === m.client_id) }));
+    const contacts = {}, health = {};
+    ms.filter(m => m.status === 'client_confirmed').forEach(m => { contacts[m.client_id] = m.clients.profiles; if (m.clients.consent_share_health) health[m.client_id] = m.clients.client_health; });
+    return { trainer: t, matches: ms, contacts, health };
+  },
+  async adminData() { return { trainers: MOCK.tr, clients: MOCK.cl, matches: MOCK.m }; },
+  async respondClient(id, ok) { const m = MOCK.m.find(x => x.id === id); m.status = ok ? 'client_confirmed' : 'client_declined'; },
+  async respondTrainer(id, ok, note) { const m = MOCK.m.find(x => x.id === id); m.status = ok ? 'trainer_accepted' : 'trainer_declined'; if (ok) m.trainer_note = note; },
+  async setAccepting(id, v) { MOCK.tr.find(x => x.id === id).accepting_clients = v; },
+  async suggest(cid) {
+    const c = MOCK.cl.find(x => x.id === cid);
+    mockScore(c).slice(0, 5).forEach(s => { const ex = MOCK.m.find(m => m.client_id === cid && m.trainer_id === s.trainer_id); if (ex) { if (ex.status === 'suggested') Object.assign(ex, s); } else MOCK.m.push({ id: 'm' + Math.random().toString(36).slice(2, 7), client_id: cid, status: 'suggested', created_at: new Date().toISOString(), ...s }); });
+  },
+  async offer(mid, note) { const m = MOCK.m.find(x => x.id === mid); m.status = 'offered'; m.admin_note = note; m.offered_at = new Date().toISOString(); const c = MOCK.cl.find(x => x.id === m.client_id); if (c.status === 'new') c.status = 'matching'; },
+  async setMatch(mid, s) { MOCK.m.find(x => x.id === mid).status = s; },
+  async setTrainer(tid, patch) { const t = MOCK.tr.find(x => x.id === tid); if (patch.status) t.status = patch.status; if (patch.verified != null) t.cert_verified = patch.verified; },
+  async signOut() { location.search = ''; },
+} : {
+  async me() {
+    const c = await sb(); const { data: { session } } = await c.auth.getSession(); if (!session) return null;
+    const { data } = await c.from('profiles').select('*').eq('id', session.user.id).single(); return data;
+  },
+  async clientData(id) {
+    const c = await sb();
+    const [cl, ms] = await Promise.all([c.from('clients').select('*').eq('id', id).maybeSingle(), c.from('matches').select('*, trainers(*)').eq('client_id', id).order('updated_at', { ascending: false })]);
+    const ids = (ms.data || []).filter(m => m.status === 'client_confirmed').map(m => m.trainer_id);
+    const pr = ids.length ? await c.from('profiles').select('id,full_name,email,phone,preferred_contact,instagram').in('id', ids) : { data: [] };
+    return { client: cl.data, matches: ms.data || [], contacts: Object.fromEntries((pr.data || []).map(p => [p.id, p])) };
+  },
+  async trainerData(id) {
+    const c = await sb();
+    const [t, ms] = await Promise.all([c.from('trainers').select('*').eq('id', id).maybeSingle(), c.from('matches').select('*, clients(*)').eq('trainer_id', id).order('updated_at', { ascending: false })]);
+    const ids = (ms.data || []).filter(m => m.status === 'client_confirmed').map(m => m.client_id);
+    const [pr, h] = ids.length ? await Promise.all([c.from('profiles').select('id,full_name,email,phone,preferred_contact,instagram').in('id', ids), c.from('client_health').select('*').in('client_id', ids)]) : [{ data: [] }, { data: [] }];
+    return { trainer: t.data, matches: ms.data || [], contacts: Object.fromEntries((pr.data || []).map(p => [p.id, p])), health: Object.fromEntries((h.data || []).map(x => [x.client_id, x])) };
+  },
+  async adminData() {
+    const c = await sb();
+    const [t, cl, m] = await Promise.all([
+      c.from('trainers').select('*, profiles(full_name,email,phone,preferred_contact,instagram)').order('created_at', { ascending: false }),
+      c.from('clients').select('*, profiles(full_name,email,phone,preferred_contact), client_health(*)').order('created_at', { ascending: false }),
+      c.from('matches').select('*').order('updated_at', { ascending: false })]);
+    const err = t.error || cl.error || m.error; if (err) throw err;
+    return { trainers: t.data, clients: cl.data.map(x => ({ ...x, profiles: one(x.profiles), client_health: one(x.client_health) })), matches: m.data };
+  },
+  async rpc(fn, args) { const c = await sb(); const { data, error } = await c.rpc(fn, args); if (error) throw error; return data; },
+  async respondClient(id, ok, reason) { return this.rpc('client_respond', { p_match: id, p_accept: ok, p_reason: reason || null }); },
+  async respondTrainer(id, ok, note) { return this.rpc('trainer_respond', { p_match: id, p_accept: ok, p_note: note || null }); },
+  async setAccepting(id, v) { const c = await sb(); const { error } = await c.from('trainers').update({ accepting_clients: v }).eq('id', id); if (error) throw error; },
+  async suggest(cid) { return this.rpc('admin_suggest_matches', { p_client: cid, p_limit: 5 }); },
+  async offer(mid, note) { return this.rpc('admin_offer_match', { p_match: mid, p_note: note || null }); },
+  async setMatch(mid, s) { return this.rpc('admin_set_match_status', { p_match: mid, p_status: s }); },
+  async setTrainer(tid, patch) { return this.rpc('admin_set_trainer', { p_trainer: tid, p_status: patch.status || null, p_verified: patch.verified ?? null, p_note: null }); },
+  async signOut() { const c = await sb(); await c.auth.signOut(); location.reload(); },
+};
+
+async function act(fn, ok) { try { await fn(); if (ok) toast(ok); route(); } catch (e) { console.error(e); toast(e.message || 'Something went wrong', true); } }
+
+// ============================================================================
+// Signed out
+// ============================================================================
+function renderSignIn() {
+  if (PREVIEW) {
+    app.innerHTML = `<div class="wrap" style="padding:20px 0 60px"><h1 class="d" style="font-size:clamp(34px,8vw,56px)">Preview the dashboards</h1>
+      <p class="sub mut" style="margin:12px 0 24px">The backend isn't connected yet, so these use sample data. Buttons work, but nothing is saved.</p>
+      <div class="list">
+        <a class="item" href="?demo=client" style="text-decoration:none"><div class="item-h"><div><h3>Client view</h3><p>A trainer has accepted the intro. Review and confirm.</p></div><span aria-hidden="true">→</span></div></a>
+        <a class="item" href="?demo=trainer" style="text-decoration:none"><div class="item-h"><div><h3>Trainer view</h3><p>New intro requests, waiting matches, connected clients.</p></div><span aria-hidden="true">→</span></div></a>
+        <a class="item" href="?demo=admin" style="text-decoration:none"><div class="item-h"><div><h3>Admin view (Levi)</h3><p>Approve trainers, auto-score shortlists, send intros.</p></div><span aria-hidden="true">→</span></div></a>
+      </div></div>`;
+    return;
+  }
+  app.innerHTML = `<div class="wrap" style="padding:20px 0 60px"><h1 class="d" style="font-size:clamp(34px,8vw,56px)">Sign in</h1>
+    <p class="sub mut" style="margin:12px 0 0">We'll email you a 6-digit code. No passwords.</p><div id="otp"></div>
+    <p class="mut" style="margin-top:20px;font-size:14px">New here? <a href="../client/">Find a trainer</a> or <a href="../trainer/">apply as a trainer</a>.</p></div>`;
+  otpBox($('#otp'), { create: false, title: 'Sign in with your email', onDone: () => route() });
+}
+
+// ============================================================================
+// Client dashboard
+// ============================================================================
+async function renderClient(me) {
+  const { client, matches, contacts } = await api.clientData(me.id);
+  if (!client) { app.innerHTML = `<div class="wrap empty"><h1 class="d" style="font-size:40px;color:var(--ink)">Finish your profile</h1><p style="margin:12px 0 20px">We don't have your intake yet.</p><a class="btn btn-primary" href="../client/">Complete my profile →</a></div>`; return; }
+  const offers = matches.filter(m => m.status === 'trainer_accepted');
+  const connected = matches.filter(m => m.status === 'client_confirmed');
+  const stage = connected.length ? 4 : offers.length ? 3 : client.status === 'matching' ? 2 : 1;
+  const first = (me.full_name || '').split(' ')[0];
+  const msg = { 1: 'Levi is reviewing your profile and shortlisting trainers. Usually within 48 hours.', 2: 'We\'ve reached out to trainers who fit. You\'ll hear as soon as one accepts.', 3: 'A trainer wants to work with you. Take a look and confirm.', 4: 'You\'re connected. Reach out and book your first session.' }[stage];
+
+  const trainerCard = m => {
+    const t = m.trainers || {}; const p = contacts[m.trainer_id]; const tn = esc((t.display_name || 'your trainer').split(' ')[0]);
+    const shSlots = shared(t.availability, client.availability);
+    const goalsHl = labels('goals', shared(t.specialties, [client.primary_goal, ...(client.goals || [])]));
+    return `<article class="panel">
+      <div class="tcard">${t.photo_url ? `<img src="${esc(t.photo_url)}" alt="">` : `<div class="ph" aria-hidden="true">${initials(t.display_name)}</div>`}
+        <div><div class="item-h"><div><h2 class="d" style="font-size:28px">${esc(p ? p.full_name : t.display_name)}</h2><p style="margin-top:4px;font-weight:600">${esc(t.headline || '')}</p></div>${pill(m.status)}</div>
+        <p class="mut" style="font-size:13px;margin-top:6px">${esc(t.years_experience || '')} yrs · ${esc((t.certifications || []).join(', '))} ${t.cert_verified ? '· <b style="color:var(--ok)">✓ Verified</b>' : ''}</p></div></div>
+      ${m.trainer_note ? `<div class="note" style="margin-top:14px"><b>${esc(t.display_name)}:</b> “${esc(m.trainer_note)}”</div>` : ''}
+      <p style="margin-top:14px">${esc(t.bio || '')}</p>
+      <div class="kv">
+        <div><span>Why we matched you</span>${tags(labels('goals', t.specialties), goalsHl)}</div>
+        <div><span>Rates</span>$${esc(t.rate_min)}–$${esc(t.rate_max)} / session${t.offers_packages ? ' · packages' : ''}${t.offers_free_consult ? ' · <b>free consult</b>' : ''}</div>
+        <div><span>Trains</span>${esc(labels('formats', t.formats).join(', '))}${t.gyms ? ` · ${esc(t.gyms)}` : ''}</div>
+        <div><span>Times that work for both of you</span>${shSlots.length ? tags(shSlots.map(slotLabel), shSlots.map(slotLabel)) : '<span class="mut">Flexible, discuss directly</span>'}</div>
+        <div><span>Style</span>${tags(labels('styles', t.coaching_styles), labels('styles', shared(t.coaching_styles, client.coaching_styles)))}</div>
+        ${(client.injury_areas || []).length ? `<div><span>Injury experience</span>${tags(labels('injury_areas', t.injury_experience), labels('injury_areas', shared(t.injury_experience, client.injury_areas)))}</div>` : ''}
+      </div>
+      ${m.status === 'trainer_accepted' ? `<div class="actions"><button class="btn btn-primary" data-confirm="${m.id}">Connect with ${tn} →</button><button class="btn btn-ghost" data-pass="${m.id}">Not for me</button></div>
+        <p class="lock">${LOCK_SVG}<span>Confirming shares your name and contact details${client.consent_share_health ? ' and health notes' : ''} with ${tn}.</span></p>` : ''}
+      ${m.status === 'client_confirmed' ? `<div style="margin-top:16px;padding-top:16px;border-top:1.5px solid var(--rule)"><p class="lab">Contact</p>${contactLinks(p)}</div>` : ''}
+    </article>`;
+  };
+
+  app.innerHTML = `<div class="wrap">
+    <div class="dash-top"><div><p class="lab mut">Client dashboard</p><h1 class="d">Hey${first ? ' ' + esc(first) : ''}</h1></div><a class="btn btn-ghost btn-sm" href="../client/">Edit my details</a></div>
+    <section class="panel" aria-label="Match progress">
+      <div class="timeline">${[1, 2, 3, 4].map(n => `<div class="${n <= stage ? 'on' : ''}"></div>`).join('')}</div>
+      <div class="tl-labels">${['Submitted', 'Matching', 'Trainer found', 'Connected'].map((l, n) => `<span class="${n + 1 <= stage ? 'on' : ''}">${l}</span>`).join('')}</div>
+      <p style="margin:14px 0 0">${msg}</p>
+    </section>
+    ${offers.length ? `<h2 class="d" style="font-size:24px;margin:28px 0 12px">Your match${offers.length > 1 ? 'es' : ''}</h2>${offers.map(trainerCard).join('')}` : ''}
+    ${connected.length ? `<h2 class="d" style="font-size:24px;margin:28px 0 12px">Your trainer${connected.length > 1 ? 's' : ''}</h2>${connected.map(trainerCard).join('')}` : ''}
+    <section class="panel" style="margin-top:28px"><p class="lab">Your profile</p>
+      <div class="kv"><div><span>Goal</span>${esc(label('goals', client.primary_goal))}</div><div><span>Area</span>${esc(client.neighborhood || '')}</div><div><span>Budget</span>${esc(budgetLabel(client.budget_max))}</div><div><span>Availability</span>${esc(summarizeAvailability(client.availability))}</div></div>
+    </section></div>`;
+
+  $$('[data-confirm]').forEach(b => b.addEventListener('click', async () => {
+    if (await ask({ title: 'Connect?', body: 'You\'ll both get each other\'s contact details so you can book a first session.', confirm: 'Yes, connect' })) act(() => api.respondClient(b.dataset.confirm, true), 'Connected! Contact details unlocked.');
+  }));
+  $$('[data-pass]').forEach(b => b.addEventListener('click', async () => {
+    const r = await ask({ title: 'Pass on this trainer?', body: 'No problem. Tell us why and we\'ll find a better fit.', field: 'Reason', placeholder: 'e.g. Rates too high, prefer someone closer, style not for me…', confirm: 'Pass', danger: true });
+    if (r !== null) act(() => api.respondClient(b.dataset.pass, false, r), 'Got it. We\'ll look for another match.');
+  }));
+}
+
+// ============================================================================
+// Trainer dashboard
+// ============================================================================
+async function renderTrainer(me) {
+  const { trainer: t, matches, contacts, health } = await api.trainerData(me.id);
+  if (!t) { app.innerHTML = `<div class="wrap empty"><h1 class="d" style="font-size:40px;color:var(--ink)">Finish your application</h1><p style="margin:12px 0 20px">We don't have your trainer profile yet.</p><a class="btn btn-primary" href="../trainer/">Complete application →</a></div>`; return; }
+  const intros = matches.filter(m => m.status === 'offered');
+  const waiting = matches.filter(m => m.status === 'trainer_accepted');
+  const mine = matches.filter(m => m.status === 'client_confirmed');
+  const banner = { pending: 'Your application is being reviewed. We verify certifications before you go live, usually within 3 business days.', paused: 'Your profile is paused, so you won\'t receive new intros.', rejected: 'Your application wasn\'t approved this time. Reply to our email if you have questions.' }[t.status];
+
+  const clientCard = (m, full) => {
+    const c = m.clients || {}; const p = contacts[m.client_id]; const h = health[m.client_id];
+    const shSlots = shared(c.availability, t.availability);
+    const fit = shared([c.primary_goal, ...(c.goals || [])], t.specialties);
+    const budgetOk = c.budget_max == null || c.budget_max >= t.rate_min;
+    return `<article class="item">
+      <div class="item-h"><div><h3>${full && p ? esc(p.full_name) : `${esc(label('goals', c.primary_goal))} · ${esc(c.neighborhood || '')}`}</h3>
+        <p>${full ? '' : 'Anonymous until they confirm · '}${esc(c.age_range || '')}${c.gender && c.gender !== 'undisclosed' ? ', ' + esc(label('gender', c.gender)).toLowerCase() : ''} · ${esc(c.experience_level || '')} · intro ${ago(m.offered_at)}</p></div>${pill(m.status)}</div>
+      ${c.goal_detail ? `<p style="margin-top:10px">“${esc(c.goal_detail)}”</p>` : ''}
+      <div class="kv">
+        <div><span>Goals</span>${tags(labels('goals', [c.primary_goal, ...(c.goals || [])]), labels('goals', fit))}</div>
+        <div><span>Format & frequency</span>${esc(labels('formats', c.formats).join(', '))} · ${esc(c.sessions_per_week)}×/wk, ${esc(c.session_length)} min</div>
+        <div><span>Start</span>${esc({ asap: 'ASAP', '2_weeks': 'Within 2 weeks', month: 'Within a month', exploring: 'Exploring' }[c.start_timeline] || c.start_timeline || '')}</div>
+        <div><span>Budget</span>${esc(budgetLabel(c.budget_max))} ${budgetOk ? '' : '<span class="flag">· below your rate</span>'}</div>
+        <div><span>Your shared times (${shSlots.length})</span>${shSlots.length ? tags(shSlots.map(slotLabel), shSlots.map(slotLabel)) : '<span class="flag">No overlap with your open slots</span>'}</div>
+        <div><span>Injury areas</span>${(c.injury_areas || []).length ? tags(labels('injury_areas', c.injury_areas), labels('injury_areas', shared(c.injury_areas, t.injury_experience))) : 'None reported'}</div>
+        ${(c.populations || []).length ? `<div><span>Notes</span>${tags(labels('populations', c.populations))}</div>` : ''}
+        ${(c.coaching_styles || []).length ? `<div><span>Wants a coach who is</span>${tags(labels('styles', c.coaching_styles), labels('styles', shared(c.coaching_styles, t.coaching_styles)))}</div>` : ''}
+      </div>
+      ${m.status === 'offered' ? `<div class="actions"><button class="btn btn-primary" data-accept="${m.id}">Accept intro</button><button class="btn btn-ghost" data-decline="${m.id}">Decline</button></div>` : ''}
+      ${m.status === 'trainer_accepted' ? `<p class="mut" style="margin-top:12px;font-size:14px">You accepted. Waiting for the client to confirm, and you'll get their contact details when they do.</p>` : ''}
+      ${full ? `<div style="margin-top:16px;padding-top:16px;border-top:1.5px solid var(--rule)"><p class="lab">Contact</p>${contactLinks(p)}</div>
+        ${h ? healthBlock(h) : `<p class="lock">${LOCK_SVG}<span>This client chose not to share health details. Run your own screening at the first session.</span></p>`}` : ''}
+    </article>`;
+  };
+
+  app.innerHTML = `<div class="wrap">
+    <div class="dash-top"><div><p class="lab mut">Trainer dashboard</p><h1 class="d">${esc(t.display_name || me.full_name || 'Trainer')}</h1><p style="margin-top:8px">${pill(t.status)} ${t.cert_verified ? '<span class="pill ok">✓ Verified</span>' : ''}</p></div>
+      <div class="actions" style="margin:0"><a class="btn btn-ghost btn-sm" href="../trainer/">Edit profile</a></div></div>
+    ${banner ? `<div class="note ${t.status === 'rejected' ? 'bad' : ''}" style="margin-bottom:16px">${banner}</div>` : ''}
+    <div class="stats"><div class="stat"><b>${intros.length}</b><span>New intros</span></div><div class="stat"><b>${waiting.length}</b><span>Awaiting client</span></div><div class="stat"><b>${mine.length}</b><span>Connected clients</span></div></div>
+    <section class="panel"><div class="panel-h" style="margin:0"><div><b>Taking new clients</b><p class="mut" style="margin:2px 0 0;font-size:13px">Turn off when you're full. You won't get intros.</p></div>
+      <label class="switch"><span class="sr">Taking new clients</span><input type="checkbox" id="acc" ${t.accepting_clients ? 'checked' : ''}></label></div></section>
+    <h2 class="d" style="font-size:24px;margin:28px 0 12px">New intros</h2>
+    <div class="list">${intros.map(m => clientCard(m, false)).join('') || '<div class="item empty">No new intros right now. They\'ll appear here and in your email.</div>'}</div>
+    ${waiting.length ? `<h2 class="d" style="font-size:24px;margin:28px 0 12px">Waiting on client</h2><div class="list">${waiting.map(m => clientCard(m, false)).join('')}</div>` : ''}
+    <h2 class="d" style="font-size:24px;margin:28px 0 12px">My clients</h2>
+    <div class="list">${mine.map(m => clientCard(m, true)).join('') || '<div class="item empty">Connected clients show here with their contact details.</div>'}</div>
+  </div>`;
+
+  $('#acc').addEventListener('change', e => act(() => api.setAccepting(t.id, e.target.checked), e.target.checked ? 'You\'re open to new clients' : 'Paused new intros'));
+  $$('[data-accept]').forEach(b => b.addEventListener('click', async () => {
+    const note = await ask({ title: 'Accept this intro', body: 'Add a quick hello. The client sees it with your profile.', field: 'Message to client', placeholder: 'e.g. Your goals are right in my wheelhouse. Happy to start with a free consult this week.', confirm: 'Accept' });
+    if (note !== null) act(() => api.respondTrainer(b.dataset.accept, true, note), 'Accepted. We\'ve let the client know.');
+  }));
+  $$('[data-decline]').forEach(b => b.addEventListener('click', async () => {
+    const r = await ask({ title: 'Decline intro?', body: 'Optional: tell Levi why so future intros fit better.', field: 'Reason', placeholder: 'e.g. Fully booked, too far, outside my specialty…', confirm: 'Decline', danger: true });
+    if (r !== null) act(() => api.respondTrainer(b.dataset.decline, false, r), 'Declined.');
+  }));
+}
+
+function healthBlock(h) {
+  const parqYes = O.parq.filter(([k]) => h.parq && h.parq[k] === true);
+  return `<details class="more" open><summary>Health & safety</summary>
+    <div class="kv" style="margin-top:4px">
+      <div><span>PAR-Q+ flags</span>${parqYes.length ? `<ul style="margin:0;padding-left:18px">${parqYes.map(([, q]) => `<li class="flag" style="font-weight:600">${esc(q)}</li>`).join('')}</ul>` : 'All clear'}</div>
+      ${h.conditions ? `<div><span>Conditions / medication</span>${esc(h.conditions)}</div>` : ''}
+      ${h.pregnancy_status && !['no', 'undisclosed'].includes(h.pregnancy_status) ? `<div><span>Pregnancy</span>${esc(h.pregnancy_status)}</div>` : ''}
+      <div><span>Emergency contact</span>${esc(h.emergency_name || '—')} · ${esc(h.emergency_phone || '')}</div>
+      ${h.notes_for_trainer ? `<div><span>Notes for trainer</span>${esc(h.notes_for_trainer)}</div>` : ''}
+    </div>
+    ${(h.injuries || []).length ? `<div class="list" style="margin-top:10px">${h.injuries.map(i => `<div class="inj" style="padding:12px"><h3>${esc(label('injury_areas', i.area))} <span class="mut" style="font-family:Inter;text-transform:none;font-weight:500;font-size:13px">· ${esc(i.status || '')} · cleared: ${esc(i.cleared || '—')}</span></h3><p style="margin:0;font-size:14px">${esc(i.detail || '')}</p></div>`).join('')}</div>` : ''}
+  </details>`;
+}
+
+// ============================================================================
+// Admin dashboard (Levi)
+// ============================================================================
+let adminTab = sessionStorage.getItem('lcf-admin-tab') || 'clients';
+let openClient = null;
+async function renderAdmin(me) {
+  const { trainers, clients, matches } = await api.adminData();
+  const T = Object.fromEntries(trainers.map(t => [t.id, t]));
+  const C = Object.fromEntries(clients.map(c => [c.id, c]));
+  const pendingT = trainers.filter(t => t.status === 'pending');
+  const newC = clients.filter(c => c.status === 'new');
+  const n = s => matches.filter(m => m.status === s).length;
+
+  const scoreBars = b => `<div class="bars">${[['location', 'Location', 20], ['availability', 'Schedule', 20], ['goals', 'Goals', 25], ['injuries', 'Injuries', 10], ['budget', 'Budget', 10], ['style', 'Style', 10], ['population', 'Fit', 5]].map(([k, l, max]) => `<div class="bar"><span>${l}</span><i><b style="width:${Math.round(((b && b[k]) || 0) / max * 100)}%"></b></i><span>${(b && b[k]) || 0}/${max}</span></div>`).join('')}</div>`;
+
+  const clientItem = c => {
+    const p = c.profiles || {}; const h = c.client_health || {};
+    const ms = matches.filter(m => m.client_id === c.id).sort((a, b) => (b.score || 0) - (a.score || 0));
+    const flags = O.parq.filter(([k]) => h.parq && h.parq[k] === true).length;
+    const isOpen = openClient === c.id;
+    return `<article class="item" id="c-${c.id}">
+      <div class="item-h"><div><h3>${esc(p.full_name || 'Unnamed')}</h3><p>${esc(label('goals', c.primary_goal))} · ${esc(c.neighborhood || '')} · ${esc(budgetLabel(c.budget_max))} · ${ago(c.created_at)}</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${flags ? `<span class="pill bad">${flags} PAR-Q</span>` : ''}${pill(c.status)}</div></div>
+      <div class="actions"><button class="btn ${ms.length ? 'btn-ghost' : 'btn-primary'} btn-sm" data-suggest="${c.id}">${ms.length ? 'Re-score matches' : 'Find matches'}</button><button class="btn btn-ghost btn-sm" data-open="${c.id}">${isOpen ? 'Hide' : 'Details'}</button></div>
+      ${ms.length ? `<div class="list" style="margin-top:14px">${ms.map(m => { const t = T[m.trainer_id] || {}; return `<div class="item" style="background:var(--bone)">
+          <div class="item-h"><div><h3>${esc(t.profiles?.full_name || t.display_name || 'Trainer')}</h3><p>${esc(t.headline || '')}</p></div><div style="text-align:right"><div class="score">${m.score ?? '–'}<small>/100</small></div>${pill(m.status)}</div></div>
+          ${scoreBars(m.breakdown)}
+          ${m.decline_reason ? `<p class="mut" style="font-size:13px;margin-top:8px">Reason: ${esc(m.decline_reason)}</p>` : ''}
+          <div class="actions">${['suggested', 'withdrawn'].includes(m.status) ? `<button class="btn btn-primary btn-sm" data-offer="${m.id}">Send intro to trainer</button>` : ''}
+          ${['offered', 'trainer_accepted'].includes(m.status) ? `<button class="btn btn-ghost btn-sm" data-withdraw="${m.id}">Withdraw</button>` : ''}
+          ${m.status === 'client_confirmed' ? `<button class="btn btn-ghost btn-sm" data-end="${m.id}">Mark ended</button>` : ''}</div></div>`; }).join('')}</div>` : ''}
+      ${isOpen ? `<div class="kv">
+        <div><span>Contact</span>${esc(p.email || '')}<br>${esc(p.phone || '')} · prefers ${esc(label('contact', p.preferred_contact))}</div>
+        <div><span>Goals</span>${tags(labels('goals', [c.primary_goal, ...(c.goals || [])]))}${c.goal_detail ? `<p style="margin:6px 0 0;font-size:13px">“${esc(c.goal_detail)}”</p>` : ''}</div>
+        <div><span>Experience</span>${esc(c.experience_level || '')}${c.current_activity ? ` · ${esc(c.current_activity)}` : ''}</div>
+        <div><span>Logistics</span>${esc(labels('formats', c.formats).join(', '))} · ${esc(c.sessions_per_week)}×/wk · ${esc(c.session_length)} min · start ${esc(c.start_timeline)}${c.gym_name ? ` · ${esc(c.gym_name)}` : ''}</div>
+        <div><span>Availability</span>${esc(summarizeAvailability(c.availability))}</div>
+        <div><span>Preferences</span>${esc(c.trainer_gender_pref || 'any')} · ${esc(c.language_pref || '')} · ${esc(labels('styles', c.coaching_styles).join(', '))}</div>
+        ${(c.populations || []).length ? `<div><span>Applies</span>${tags(labels('populations', c.populations))}</div>` : ''}
+        <div><span>Consent</span>Health sharing: ${c.consent_share_health ? 'yes' : '<b class="flag">no</b>'}</div>
+      </div>${healthBlock(h)}` : ''}
+    </article>`;
+  };
+
+  const trainerItem = t => {
+    const p = t.profiles || {};
+    const active = matches.filter(m => m.trainer_id === t.id && m.status === 'client_confirmed').length;
+    return `<article class="item">
+      <div class="tcard">${t.photo_url ? `<img src="${esc(t.photo_url)}" alt="">` : `<div class="ph" aria-hidden="true">${initials(p.full_name || t.display_name)}</div>`}
+      <div><div class="item-h"><div><h3>${esc(p.full_name || t.display_name)}</h3><p>${esc(t.headline || '')}</p></div><div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">${pill(t.status)}${t.cert_verified ? '<span class="pill ok">✓ Certs</span>' : '<span class="pill warn">Unverified</span>'}</div></div>
+      <p class="mut" style="font-size:13px;margin-top:6px">${esc(p.email || '')} · ${esc(p.phone || '')}${p.instagram ? ` · ${esc(p.instagram)}` : ''} · ${active} active client${active === 1 ? '' : 's'} · ${t.accepting_clients ? 'accepting' : '<b>not accepting</b>'}</p></div></div>
+      <div class="kv">
+        <div><span>Credentials</span>${esc(t.years_experience || '')} yrs · ${esc((t.certifications || []).join(', '))}${t.cert_details ? `<br><span style="font-size:12px;display:inline;letter-spacing:0;text-transform:none;font-family:Inter">${esc(t.cert_details)}</span>` : ''}<br>Insurance: ${t.has_insurance ? 'yes' : '<b class="flag">no</b>'} · CPR: ${t.cpr_certified ? 'yes' : '<b class="flag">no</b>'}</div>
+        <div><span>Specialties</span>${tags(labels('goals', t.specialties))}</div>
+        <div><span>Areas</span>${esc((t.service_areas || []).join(', '))}${t.travels ? ' · travels' : ''}</div>
+        <div><span>Rates</span>$${esc(t.rate_min)}–$${esc(t.rate_max)}</div>
+        <div><span>Availability</span>${esc(summarizeAvailability(t.availability))}</div>
+        <div><span>Injury experience</span>${esc(labels('injury_areas', t.injury_experience).join(', ') || '—')}</div>
+      </div>
+      <details class="more"><summary>Bio</summary><p style="margin:0">${esc(t.bio || '')}</p></details>
+      <div class="actions">
+        ${t.status !== 'approved' ? `<button class="btn btn-primary btn-sm" data-tstatus="approved" data-t="${t.id}">Approve</button>` : `<button class="btn btn-ghost btn-sm" data-tstatus="paused" data-t="${t.id}">Pause</button>`}
+        <button class="btn btn-ghost btn-sm" data-verify="${!t.cert_verified}" data-t="${t.id}">${t.cert_verified ? 'Unverify certs' : 'Mark certs verified'}</button>
+        ${t.status === 'pending' ? `<button class="btn btn-ghost btn-sm" data-tstatus="rejected" data-t="${t.id}">Reject</button>` : ''}
+      </div></article>`;
+  };
+
+  const pipeline = () => {
+    const order = ['offered', 'trainer_accepted', 'client_confirmed', 'trainer_declined', 'client_declined', 'ended', 'withdrawn'];
+    return order.map(s => { const ms = matches.filter(m => m.status === s); if (!ms.length) return ''; return `<h3 class="lab" style="margin:22px 0 10px">${STATUS[s][0]} · ${ms.length}</h3><div class="list">${ms.map(m => { const c = C[m.client_id] || {}; const t = T[m.trainer_id] || {}; return `<div class="item"><div class="item-h"><div><h3>${esc(c.profiles?.full_name || 'Client')} ↔ ${esc(t.profiles?.full_name || t.display_name || 'Trainer')}</h3><p>Score ${m.score ?? '–'} · ${esc(label('goals', c.primary_goal))} · updated ${ago(m.updated_at || m.created_at)}</p></div>${pill(m.status)}</div>${m.trainer_note ? `<p style="font-size:13px;margin-top:8px">Trainer: “${esc(m.trainer_note)}”</p>` : ''}${m.decline_reason ? `<p class="mut" style="font-size:13px;margin-top:8px">Reason: ${esc(m.decline_reason)}</p>` : ''}</div>`; }).join('')}</div>`; }).join('') || '<div class="item empty">No intros sent yet.</div>';
+  };
+
+  const sortedClients = [...clients].sort((a, b) => ['new', 'matching', 'matched', 'paused', 'closed'].indexOf(a.status) - ['new', 'matching', 'matched', 'paused', 'closed'].indexOf(b.status));
+  const sortedTrainers = [...trainers].sort((a, b) => ['pending', 'approved', 'paused', 'rejected'].indexOf(a.status) - ['pending', 'approved', 'paused', 'rejected'].indexOf(b.status));
+
+  app.innerHTML = `
+    <div class="dash-top"><div><p class="lab mut">Admin</p><h1 class="d">Trainer Match</h1></div></div>
+    <div class="stats">
+      <div class="stat"><b>${newC.length}</b><span>New clients</span></div>
+      <div class="stat"><b>${pendingT.length}</b><span>Trainers to review</span></div>
+      <div class="stat"><b>${n('offered')}</b><span>Awaiting trainer</span></div>
+      <div class="stat"><b>${n('trainer_accepted')}</b><span>Awaiting client</span></div>
+      <div class="stat"><b>${n('client_confirmed')}</b><span>Connected</span></div>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" role="tab" data-tab="clients" aria-selected="${adminTab === 'clients'}">Clients${newC.length ? `<span class="n">${newC.length}</span>` : ''}</button>
+      <button class="tab" role="tab" data-tab="trainers" aria-selected="${adminTab === 'trainers'}">Trainers${pendingT.length ? `<span class="n">${pendingT.length}</span>` : ''}</button>
+      <button class="tab" role="tab" data-tab="pipeline" aria-selected="${adminTab === 'pipeline'}">Pipeline</button>
+    </div>
+    <div role="tabpanel">
+      ${adminTab === 'clients' ? `<div class="list">${sortedClients.map(clientItem).join('') || '<div class="item empty">No clients yet.</div>'}</div>` : ''}
+      ${adminTab === 'trainers' ? `<div class="list">${sortedTrainers.map(trainerItem).join('') || '<div class="item empty">No trainers yet.</div>'}</div>` : ''}
+      ${adminTab === 'pipeline' ? pipeline() : ''}
+    </div>`;
+
+  $$('[data-tab]').forEach(b => b.addEventListener('click', () => { adminTab = b.dataset.tab; sessionStorage.setItem('lcf-admin-tab', adminTab); route(); }));
+  $$('[data-open]').forEach(b => b.addEventListener('click', () => { openClient = openClient === b.dataset.open ? null : b.dataset.open; route(); }));
+  $$('[data-suggest]').forEach(b => b.addEventListener('click', () => { b.disabled = true; b.textContent = 'Scoring…'; act(() => api.suggest(b.dataset.suggest), 'Shortlist updated'); }));
+  $$('[data-offer]').forEach(b => b.addEventListener('click', async () => {
+    const note = await ask({ title: 'Send intro', body: 'The trainer sees an anonymous summary (goals, area, schedule, budget, injured areas) and can accept or decline. Add an optional private note for your records.', field: 'Note', placeholder: 'e.g. Great fit, strong on knees', confirm: 'Send intro' });
+    if (note !== null) act(() => api.offer(b.dataset.offer, note), 'Intro sent to trainer');
+  }));
+  $$('[data-withdraw]').forEach(b => b.addEventListener('click', async () => { if (await ask({ title: 'Withdraw intro?', confirm: 'Withdraw', danger: true })) act(() => api.setMatch(b.dataset.withdraw, 'withdrawn'), 'Withdrawn'); }));
+  $$('[data-end]').forEach(b => b.addEventListener('click', async () => { if (await ask({ title: 'Mark match as ended?', confirm: 'Mark ended', danger: true })) act(() => api.setMatch(b.dataset.end, 'ended'), 'Marked ended'); }));
+  $$('[data-tstatus]').forEach(b => b.addEventListener('click', () => act(() => api.setTrainer(b.dataset.t, { status: b.dataset.tstatus }), `Trainer ${b.dataset.tstatus}`)));
+  $$('[data-verify]').forEach(b => b.addEventListener('click', () => act(() => api.setTrainer(b.dataset.t, { verified: b.dataset.verify === 'true' }), 'Updated')));
+}
+
+// ============================================================================
+async function route() {
+  try {
+    const me = await api.me();
+    $('#hright').innerHTML = me ? `<span class="mut" style="font-size:14px">${esc(me.full_name || me.email || '')}</span><button class="linkbtn" id="out" type="button">${PREVIEW ? 'Switch view' : 'Sign out'}</button>` : '';
+    $('#out') && $('#out').addEventListener('click', () => api.signOut());
+    if (!me) return renderSignIn();
+    if (me.role === 'admin') return renderAdmin(me);
+    if (me.role === 'trainer') return renderTrainer(me);
+    return renderClient(me);
+  } catch (e) {
+    console.error(e);
+    app.innerHTML = `<div class="wrap"><p class="note bad">Couldn't load your dashboard: ${esc(e.message || e)}</p></div>`;
+  }
+}
+route();
+</script>
+</body>
+</html>

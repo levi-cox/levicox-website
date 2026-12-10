@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Find your trainer | Levi Cox Fitness</title>
+<meta name="description" content="Tell us your goals, schedule and any injuries. We'll hand-pick a vetted Miami personal trainer who fits.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#F2F0EB">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="preload" href="../../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../assets/match.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="mhead">
+    <a href="../" aria-label="Back to Find a Trainer"><img src="../../images/v2/lockup.svg" alt="Levi Cox Fitness" width="129" height="44"></a>
+    <div class="right"><a class="linkbtn" href="../dashboard/">Sign in</a></div>
+  </header>
+  <main id="app" aria-live="polite"><noscript><p>This form needs JavaScript turned on.</p></noscript></main>
+</div>
+<footer class="foot">Your details are stored privately and only shared with a trainer after you confirm the match. <a href="../#privacy">How we protect your data</a></footer>
+
+<script type="module">
+import { O, BUDGETS, MARKET, PREVIEW, sb, wizard, otpBox, reviewHTML, label, labels, budgetLabel, summarizeAvailability, toast, previewBanner, currentSession, takePending, $, LOCK_SVG } from '../assets/match.js';
+previewBanner();
+
+const hoods = O.neighborhoods[MARKET] || [];
+const lock = t => `<p class="lock">${LOCK_SVG}<span>${t}</span></p>`;
+
+const steps = [
+  { title: 'Let\'s start with you', sub: 'Takes about 4 minutes. Your progress saves on this device as you go.',
+    fields: [
+      { name: 'full_name', type: 'text', label: 'Full name', required: true, auto: 'name' },
+      { type: 'row', fields: [
+        { name: 'email', type: 'email', label: 'Email', required: true, auto: 'email', inputmode: 'email' },
+        { name: 'phone', type: 'tel', label: 'Mobile', required: true, auto: 'tel', inputmode: 'tel', placeholder: '(305) 555-0123' } ] },
+      { name: 'preferred_contact', type: 'cards', label: 'Best way for your trainer to reach you', required: true, options: O.contact },
+      { type: 'row', fields: [
+        { name: 'age_range', type: 'select', label: 'Age', required: true, options: [['18-24','18–24'],['25-34','25–34'],['35-44','35–44'],['45-54','45–54'],['55-64','55–64'],['65+','65+']], help: 'You must be 18 or over to sign up.' },
+        { name: 'gender', type: 'select', label: 'Gender', options: O.gender } ] },
+      { type: 'note', html: lock('Your name and contact details are never shown to a trainer until <b>you</b> confirm the match.') },
+    ] },
+
+  { title: 'What do you want to achieve?', sub: 'This drives who we match you with.',
+    fields: [
+      { name: 'primary_goal', type: 'cards', label: 'Your number one goal', required: true, options: O.goals, string: true },
+      { name: 'goals', type: 'chips', label: 'Anything else? (optional)', options: O.goals.map(g => [g[0], g[1]]), maxPick: 4 },
+      { name: 'goal_detail', type: 'textarea', label: 'What would a win look like in 3 months?', maxlength: 500, placeholder: 'e.g. Drop 15 lbs before my wedding in May, and deadlift without my back hurting.' },
+    ] },
+
+  { title: 'Where are you starting from?',
+    fields: [
+      { name: 'experience_level', type: 'cards', label: 'Training experience', required: true, cols1: true, string: true, options: [
+        ['new', 'Brand new', 'Never really trained consistently'],
+        ['returning', 'Getting back into it', 'Trained before, had a break'],
+        ['consistent', 'Consistent', 'Training regularly for 1+ year'],
+        ['advanced', 'Advanced / athlete', 'Years of structured training or competing']] },
+      { name: 'current_activity', type: 'textarea', label: 'What does your week of activity look like right now?', maxlength: 300, placeholder: 'e.g. Walk the dog daily, yoga once a week, nothing else.' },
+      { name: 'populations', type: 'chips', label: 'Do any of these apply? (optional)', help: 'Helps us find a trainer with the right experience.', options: O.populations },
+    ] },
+
+  { title: 'Where and how often?',
+    fields: [
+      { name: 'formats', type: 'chips', label: 'Where are you happy to train?', required: true, options: O.formats.map(f => [f[0], f[1]]) },
+      { name: 'neighborhood', type: 'select', label: 'Your neighborhood', required: true, options: [...hoods.map(h => [h, h]), ['Other', 'Somewhere else in Miami-Dade']], help: 'We match on travel time, so pick where you\'ll train from (home or work).' },
+      { name: 'gym_name', type: 'text', label: 'Gym membership (if any)', placeholder: 'e.g. Equinox Brickell, building gym, none', showIf: d => (d.formats || []).includes('gym') },
+      { type: 'row', fields: [
+        { name: 'sessions_per_week', type: 'select', label: 'Sessions per week', required: true, options: [['1','1'],['2','2'],['3','3'],['4+','4 or more'],['unsure','Not sure yet']] },
+        { name: 'session_length', type: 'select', label: 'Session length', required: true, options: [['30','30 min'],['45','45 min'],['60','60 min'],['75+','75+ min']] } ] },
+      { name: 'start_timeline', type: 'cards', label: 'When do you want to start?', required: true, string: true, options: [['asap','ASAP'],['2_weeks','Within 2 weeks'],['month','Within a month'],['exploring','Just exploring']] },
+    ] },
+
+  { title: 'When can you train?', sub: 'Tap every time you could realistically make a session. More options means more trainers to choose from.',
+    fields: [ { name: 'availability', type: 'grid', label: 'Your availability', required: true, minPick: 2 } ] },
+
+  { title: 'Health & injuries', sub: 'Being honest here keeps you safe and gets you a trainer who knows how to work around it.',
+    fields: [
+      { type: 'note', html: lock('Health answers are stored in a separate private table. Only Levi sees them during matching. Your trainer sees them only after you confirm the match, and only if you agree on the last step.') },
+      { name: 'injury_areas', type: 'chips', label: 'Any current or past injuries, pain or surgeries?', required: true, rerender: true, exclusive: 'none', options: [['none', 'None'], ...O.injury_areas] },
+      { name: 'injuries', type: 'injuries', from: 'injury_areas', label: 'Tell us a little about each', help: 'A sentence or two is plenty.' },
+      { name: 'parq', type: 'yn-list', label: 'Quick health screen (PAR-Q+)', required: true, options: O.parq,
+        validate: v => Object.keys(v || {}).length < O.parq.length ? 'Answer each question.' : '' },
+      { name: 'conditions', type: 'textarea', label: 'Medical conditions or medications a trainer should know about (optional)', maxlength: 400, placeholder: 'e.g. Asthma, use an inhaler. Type 1 diabetes.' },
+      { name: 'pregnancy_status', type: 'select', label: 'Pregnancy / postpartum (optional)', options: [['no','Not applicable'],['pregnant','Currently pregnant'],['postpartum','Gave birth in the last 12 months'],['undisclosed','Prefer not to say']], showIf: d => d.gender !== 'man' },
+      { type: 'row', fields: [
+        { name: 'emergency_name', type: 'text', label: 'Emergency contact name', required: true },
+        { name: 'emergency_phone', type: 'tel', label: 'Emergency contact phone', required: true, inputmode: 'tel' } ] },
+    ] },
+
+  { title: 'Your ideal trainer',
+    fields: [
+      { name: 'budget_max', type: 'cards', label: 'Budget per session', required: true, options: BUDGETS, help: 'Most Miami trainers charge $70–150 a session. Packages usually cost less per session.' },
+      { name: 'coaching_styles', type: 'chips', label: 'Coaching style you respond to best', help: 'Pick up to 3.', options: O.styles, maxPick: 3 },
+      { type: 'row', fields: [
+        { name: 'trainer_gender_pref', type: 'select', label: 'Trainer gender preference', options: [['any','No preference'],['woman','Woman'],['man','Man']] },
+        { name: 'language_pref', type: 'select', label: 'Language', options: O.languages } ] },
+      { name: 'notes_for_trainer', type: 'textarea', label: 'Anything else we should know?', maxlength: 500, placeholder: 'Past trainer experiences, what you loved or hated, music, personality…' },
+      { name: 'heard_from', type: 'select', label: 'How did you hear about us?', options: [['instagram','Instagram'],['google','Google'],['friend','Friend / referral'],['levi','Through Levi directly'],['other','Other']] },
+    ] },
+
+  { title: 'Review & submit', final: true, sub: 'Check everything looks right, then verify your email to save your profile.',
+    fields: [
+      { name: 'consent_share_health', type: 'check', html: 'Share my health & injury details with the trainer I confirm, so they can program safely.' },
+      { name: 'consent_terms', type: 'check', required: true, html: 'I\'m 18+, the information is accurate, and I agree to the <a href="../#terms" target="_blank">terms & privacy policy</a>. Levi Cox Fitness introduces trainers; each trainer is independently responsible for their sessions.' },
+    ] },
+];
+
+// fields saved per table
+const PROFILE = ['full_name', 'phone', 'preferred_contact'];
+const CLIENT = ['age_range','gender','primary_goal','goals','goal_detail','experience_level','current_activity','populations','formats','neighborhood','gym_name','sessions_per_week','session_length','start_timeline','availability','budget_max','trainer_gender_pref','coaching_styles','language_pref','injury_areas','heard_from','consent_terms','consent_share_health'];
+const HEALTH = ['injuries','parq','conditions','pregnancy_status','emergency_name','emergency_phone','notes_for_trainer'];
+const pick = (d, keys) => Object.fromEntries(keys.filter(k => d[k] !== undefined).map(k => [k, d[k]]));
+
+const reviewGroups = [
+  { title: 'You', step: 0, rows: [['Name', d => d.full_name], ['Email', d => d.email], ['Mobile', d => d.phone], ['Contact via', d => label('contact', d.preferred_contact)], ['Age', d => d.age_range]] },
+  { title: 'Goals', step: 1, rows: [['Main goal', d => label('goals', d.primary_goal)], ['Also', d => labels('goals', d.goals).join(', ')], ['3-month win', d => d.goal_detail]] },
+  { title: 'Experience', step: 2, rows: [['Level', d => d.experience_level], ['Applies', d => labels('populations', d.populations).join(', ')]] },
+  { title: 'Logistics', step: 3, rows: [['Where', d => labels('formats', d.formats).join(', ')], ['Area', d => d.neighborhood], ['Frequency', d => d.sessions_per_week && `${d.sessions_per_week}× per week, ${d.session_length} min`], ['Start', d => d.start_timeline]] },
+  { title: 'Availability', step: 4, rows: [['Times', d => summarizeAvailability(d.availability)]] },
+  { title: 'Health', step: 5, rows: [['Injuries', d => (d.injury_areas || []).includes('none') ? 'None' : labels('injury_areas', d.injury_areas).join(', ')], ['Health screen', d => d.parq && (Object.values(d.parq).some(Boolean) ? 'Some yes answers, clearance suggested' : 'All clear')], ['Emergency', d => d.emergency_name && `${d.emergency_name} · ${d.emergency_phone || ''}`]] },
+  { title: 'Trainer', step: 6, rows: [['Budget', d => budgetLabel(d.budget_max)], ['Style', d => labels('styles', d.coaching_styles).join(', ')], ['Gender pref', d => d.trainer_gender_pref], ['Language', d => d.language_pref]] },
+];
+
+let w;
+steps[7].after = d => reviewHTML(reviewGroups, d);
+steps[7].onShow = ({ data, root, slot, validateAll, goTo }) => {
+  root.querySelectorAll('[data-jump]').forEach(b => b.addEventListener('click', () => goTo(Number(b.dataset.jump))));
+  slot.innerHTML = `<div id="otp"></div>`;
+  const start = async () => {
+    const bad = validateAll(); if (bad >= 0) { toast('A few answers are missing'); goTo(bad); return; }
+    if (!data.consent_terms) { toast('Please accept the terms to continue', true); return; }
+    const s = await currentSession();
+    if (s) { submit(); return; }
+    otpBox($('#otp'), { email: data.email, role: 'client', title: 'Last step: verify your email', onDone: submit, pending: true });
+  };
+  slot.insertAdjacentHTML('beforebegin', `<button class="btn btn-primary btn-block" id="go" type="button" style="margin-top:24px">Create my match profile →</button>`);
+  $('#go').addEventListener('click', () => { $('#go').remove(); start(); });
+};
+
+async function submit() {
+  const d = w.data;
+  const box = $('#otp'); if (box) box.innerHTML = '<p class="note">Saving your profile…</p>';
+  if (PREVIEW) { await new Promise(r => setTimeout(r, 600)); return done(); }
+  try {
+    const c = await sb();
+    const { data: { user } } = await c.auth.getUser();
+    const { data: prof } = await c.from('profiles').select('role').eq('id', user.id).single();
+    if (prof && prof.role !== 'client') throw new Error('This email is registered as a trainer account. Use a different email for a client profile.');
+    const now = new Date().toISOString();
+    let r = await c.from('profiles').update(pick(d, PROFILE)).eq('id', user.id); if (r.error) throw r.error;
+    const client = { id: user.id, market: MARKET, ...pick(d, CLIENT), consent_at: now };
+    if ((client.injury_areas || []).includes('none')) client.injury_areas = [];
+    r = await c.from('clients').upsert(client); if (r.error) throw r.error;
+    const health = { client_id: user.id, ...pick(d, HEALTH) };
+    health.injuries = (health.injuries || []).filter(x => (d.injury_areas || []).includes(x.area));
+    r = await c.from('client_health').upsert(health); if (r.error) throw r.error;
+    done();
+  } catch (e) {
+    console.error(e);
+    if (box) box.innerHTML = `<p class="note bad">${e.message || 'Something went wrong saving your profile.'} <button class="linkbtn" id="retry" type="button">Try again</button></p>`;
+    $('#retry') && $('#retry').addEventListener('click', submit);
+  }
+}
+
+function done() {
+  const first = (w.data.full_name || '').split(' ')[0];
+  w.clear();
+  $('#app').innerHTML = `
+    <section class="step" style="padding:24px 0 40px">
+      <p class="lab" style="color:var(--signal-ink)">Profile received</p>
+      <h1 class="d" tabindex="-1" id="t" style="margin-top:10px">You're in${first ? ', ' + first.replace(/[<>&"]/g, '') : ''}.</h1>
+      <p class="sub">Here's what happens next:</p>
+      <ol style="display:grid;gap:12px;padding-left:20px;margin:20px 0 28px">
+        <li><b>Levi reviews your profile</b> and shortlists trainers who fit your goals, schedule, area and budget (usually within 48 hours).</li>
+        <li><b>A trainer accepts the intro.</b> They only see an anonymous summary at this stage.</li>
+        <li><b>You get an email</b> to view their profile and confirm, or pass and get another option.</li>
+        <li><b>Once you confirm</b>, you swap contact details and book a first session.</li>
+      </ol>
+      <a class="btn btn-primary btn-block" href="../dashboard/${PREVIEW ? '?demo=client' : ''}">Go to my dashboard →</a>
+    </section>`;
+  $('#t').focus();
+}
+
+(async () => {
+  let initial = null;
+  const resume = !PREVIEW && takePending() && !!(await currentSession());
+  // If signed in already (editing details), load the saved profile.
+  if (!PREVIEW) {
+    const s = await currentSession();
+    if (s && !resume) {
+      const c = await sb();
+      const [p, cl, h] = await Promise.all([
+        c.from('profiles').select('*').eq('id', s.user.id).maybeSingle(),
+        c.from('clients').select('*').eq('id', s.user.id).maybeSingle(),
+        c.from('client_health').select('*').eq('client_id', s.user.id).maybeSingle()]);
+      if (cl.data) {
+        initial = { ...(p.data || {}), ...cl.data, ...(h.data || {}) };
+        if (!initial.injury_areas || !initial.injury_areas.length) initial.injury_areas = ['none'];
+      } else if (p.data) initial = { email: p.data.email };
+    }
+  }
+  w = wizard($('#app'), { steps, storageKey: 'lcf-match-client', initial, defaults: { trainer_gender_pref: 'any', language_pref: 'English', consent_share_health: true } });
+  if (resume) { $('#app').innerHTML = '<section class="step" style="padding:24px 0"><h1 class="d">Signed in</h1><div id="otp" style="margin-top:20px"></div></section>'; submit(); }
+})();
+</script>
+</body>
+</html>

@@ -1,5 +1,6 @@
 User-agent: *
 Allow: /
 Disallow: /creativestudio/
+Disallow: /find-a-trainer/dashboard/
 
 Sitemap: https://levicox.com/sitemap.xml
