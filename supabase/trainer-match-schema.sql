@@ -284,7 +284,7 @@ create policy trainers_select on public.trainers for select to authenticated usi
   or public.has_match_with(id, array['trainer_accepted','client_confirmed','ended'])
 );
 create policy trainers_insert on public.trainers for insert to authenticated
-  with check (id = auth.uid() and public.my_role() = 'trainer');
+  with check (id = auth.uid() and public.my_role() in ('trainer','admin'));
 create policy trainers_update on public.trainers for update to authenticated
   using (id = auth.uid()) with check (id = auth.uid());
 
@@ -295,7 +295,7 @@ create policy clients_select on public.clients for select to authenticated using
   or public.has_match_with(id, array['offered','trainer_accepted','client_confirmed','ended'])
 );
 create policy clients_insert on public.clients for insert to authenticated
-  with check (id = auth.uid() and public.my_role() = 'client');
+  with check (id = auth.uid() and public.my_role() in ('client','admin'));
 create policy clients_update on public.clients for update to authenticated
   using (id = auth.uid()) with check (id = auth.uid());
 
@@ -531,6 +531,11 @@ on conflict (id) do nothing;
 drop policy if exists "trainer photos insert" on storage.objects;
 drop policy if exists "trainer photos update" on storage.objects;
 drop policy if exists "trainer photos delete" on storage.objects;
+drop policy if exists "trainer photos select" on storage.objects;
+
+-- Upserting a photo also needs SELECT on the user's own files.
+create policy "trainer photos select" on storage.objects for select to authenticated
+  using (bucket_id = 'trainer-photos' and (storage.foldername(name))[1] = auth.uid()::text);
 
 create policy "trainer photos insert" on storage.objects for insert to authenticated
   with check (bucket_id = 'trainer-photos' and (storage.foldername(name))[1] = auth.uid()::text);
