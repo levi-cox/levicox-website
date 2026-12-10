@@ -3,9 +3,9 @@
 These are the pages at `levicox.com/find-a-trainer/`. They work in **preview mode** until you finish these steps. In preview mode the forms work but nothing is saved, and the dashboards show sample data at `/find-a-trainer/dashboard/?demo=admin`.
 
 ## Status
-Done 10 Dec 2026: project `trainer-match` (ref `tqivbwyjczzzutcskkzz`) in the Levi Cox Fitness org, schema applied, Site URL and redirect allow-list set, keys in `config.js`. Still to do: custom SMTP (step 2.4) and the admin grant (step 4).
+Done 10 Dec 2026: project `trainer-match` (ref `tqivbwyjczzzutcskkzz`) in the Levi Cox Fitness org, schema applied, Site URL and redirect allow-list set, keys in `config.js`. Still to do: the admin grant (step 4).
 
-Sign-in works by **email link** out of the box. The 6-digit code box shows up once you add custom SMTP and edit the templates below.
+Sign-in emails come from hello@levicox.com via Resend (connected 10 Dec 2026) with a 6-digit code plus a one-tap link.
 
 ## 1. Create the Supabase project
 1. Go to supabase.com, open **New project**, name it `levi-cox-fitness`, and pick region **East US**.
