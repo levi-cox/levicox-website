@@ -245,6 +245,12 @@ grant insert (client_id, injuries, parq, conditions, pregnancy_status, emergency
 grant update (injuries, parq, conditions, pregnancy_status, emergency_name, emergency_phone,
   notes_for_trainer) on public.client_health to authenticated;
 
+-- The forms save with "insert or update" (upsert), which also writes the key
+-- columns. RLS below still pins every row to its owner (id = auth.uid()).
+grant update (id, market) on public.clients to authenticated;
+grant update (id, market) on public.trainers to authenticated;
+grant update (client_id) on public.client_health to authenticated;
+
 -- matches: no direct writes at all — only through the functions below.
 
 -- ---------------------------------------------------------------------------
