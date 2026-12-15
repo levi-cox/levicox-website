@@ -59,3 +59,14 @@ short summary (contact details and form answers, no health data) via `pg_net` to
 Zapier workflow "Find a Trainer: new submission alert". Zapier emails it to
 levicoxfitness@gmail.com. Re-submitting a form updates the row and does not alert again.
 A webhook failure is swallowed so it can never block a sign-up.
+
+## Sharing a trainer's profile
+
+Admins get a **Share profile** button on each approved trainer (Trainers tab) and a
+**Share with {client}** button on each shortlisted match. It calls
+`admin_share_trainer()`, which returns a private token stored in `trainer_shares`, and
+builds a link to `/find-a-trainer/profile/?s=TOKEN`. That page calls
+`get_shared_trainer()` (callable without an account) and shows the trainer's public
+profile. Contact details are included only when the "include contact details" box was
+ticked for that link. Links expire after 30 days, stop working if the trainer is
+paused or rejected, and can be revoked by setting `revoked = true`. Views are counted.

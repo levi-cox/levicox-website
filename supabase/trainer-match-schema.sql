@@ -604,3 +604,105 @@ create trigger clients_notify_new after insert on public.clients
 drop trigger if exists trainers_notify_new on public.trainers;
 create trigger trainers_notify_new after insert on public.trainers
   for each row execute function public.notify_new_submission();
+
+-- ---------------------------------------------------------------------------
+-- Share a trainer's profile with a client (admin only)
+-- Levi creates a share link from the dashboard. Anyone with the link sees the
+-- trainer's public profile (no account needed). Contact details are left out
+-- unless Levi ticks "include contact details" for that link. Links expire
+-- after 30 days, stop working if the trainer is no longer approved, and can
+-- be revoked.
+-- ---------------------------------------------------------------------------
+create table if not exists public.trainer_shares (
+  token           text primary key default replace(gen_random_uuid()::text, '-', ''),
+  trainer_id      uuid not null references public.trainers(id) on delete cascade,
+  client_id       uuid references public.clients(id) on delete set null,
+  include_contact boolean not null default false,
+  created_by      uuid references public.profiles(id) on delete set null,
+  created_at      timestamptz not null default now(),
+  expires_at      timestamptz not null default now() + interval '30 days',
+  revoked         boolean not null default false,
+  views           int not null default 0,
+  last_viewed_at  timestamptz
+);
+create index if not exists trainer_shares_trainer_idx on public.trainer_shares (trainer_id);
+alter table public.trainer_shares enable row level security;
+drop policy if exists trainer_shares_admin on public.trainer_shares;
+create policy trainer_shares_admin on public.trainer_shares for all to authenticated
+  using (public.is_admin()) with check (public.is_admin());
+revoke all on public.trainer_shares from anon;
+grant select, update (revoked) on public.trainer_shares to authenticated;
+
+create or replace function public.admin_share_trainer(p_trainer uuid, p_client uuid default null, p_include_contact boolean default false)
+returns text
+language plpgsql
+security definer
+set search_path = public, extensions
+as $$
+declare v_token text;
+begin
+  if not public.is_admin() then raise exception 'Not allowed'; end if;
+  if not exists (select 1 from public.trainers where id = p_trainer and status = 'approved') then
+    raise exception 'Only approved trainers can be shared';
+  end if;
+  select token into v_token from public.trainer_shares
+   where trainer_id = p_trainer and client_id is not distinct from p_client
+     and include_contact = p_include_contact and not revoked
+     and expires_at > now() + interval '7 days'
+   order by created_at desc limit 1;
+  if v_token is null then
+    insert into public.trainer_shares (trainer_id, client_id, include_contact, created_by)
+    values (p_trainer, p_client, p_include_contact, auth.uid())
+    returning token into v_token;
+  end if;
+  return v_token;
+end;
+$$;
+revoke all on function public.admin_share_trainer(uuid, uuid, boolean) from public, anon;
+grant execute on function public.admin_share_trainer(uuid, uuid, boolean) to authenticated;
+
+create or replace function public.get_shared_trainer(p_token text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare s public.trainer_shares%rowtype; t public.trainers%rowtype; p public.profiles%rowtype; cfirst text; out jsonb;
+begin
+  select * into s from public.trainer_shares where token = p_token;
+  if not found or s.revoked or s.expires_at < now() then return null; end if;
+  select * into t from public.trainers where id = s.trainer_id and status = 'approved';
+  if not found then return null; end if;
+  select * into p from public.profiles where id = t.id;
+  if s.client_id is not null then
+    select split_part(coalesce(full_name, ''), ' ', 1) into cfirst from public.profiles where id = s.client_id;
+  end if;
+
+  update public.trainer_shares set views = views + 1, last_viewed_at = now() where token = p_token;
+
+  out := jsonb_build_object(
+    'name', coalesce(t.display_name, p.full_name),
+    'headline', t.headline, 'bio', t.bio, 'photo_url', t.photo_url,
+    'languages', to_jsonb(t.languages), 'years_experience', t.years_experience,
+    'certifications', to_jsonb(t.certifications), 'cert_verified', t.cert_verified,
+    'has_insurance', t.has_insurance, 'cpr_certified', t.cpr_certified,
+    'specialties', to_jsonb(t.specialties), 'populations', to_jsonb(t.populations),
+    'injury_experience', to_jsonb(t.injury_experience), 'coaching_styles', to_jsonb(t.coaching_styles),
+    'formats', to_jsonb(t.formats), 'gyms', t.gyms, 'service_areas', to_jsonb(t.service_areas),
+    'travels', t.travels, 'availability', to_jsonb(t.availability),
+    'accepting_clients', t.accepting_clients,
+    'rate_min', t.rate_min, 'rate_max', t.rate_max,
+    'offers_packages', t.offers_packages, 'offers_free_consult', t.offers_free_consult,
+    'website', t.website,
+    'for_client', nullif(cfirst, ''),
+    'expires_at', s.expires_at);
+  if s.include_contact then
+    out := out || jsonb_build_object('contact', jsonb_build_object(
+      'full_name', p.full_name, 'email', p.email, 'phone', p.phone,
+      'preferred_contact', p.preferred_contact, 'instagram', p.instagram));
+  end if;
+  return out;
+end;
+$$;
+revoke all on function public.get_shared_trainer(text) from public;
+grant execute on function public.get_shared_trainer(text) to anon, authenticated;

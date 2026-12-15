@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Trainer profile | Levi Cox Fitness</title>
+<meta name="description" content="A Miami personal trainer hand-picked for you by Levi Cox Fitness.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#F2F0EB">
+<meta property="og:title" content="Your trainer match | Levi Cox Fitness">
+<meta property="og:description" content="A Miami personal trainer hand-picked for you. Tap to see their profile.">
+<meta property="og:image" content="https://levicox.com/images/v2/armscrossed.jpg">
+<link rel="icon" href="../../favicon.ico" sizes="48x48">
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../apple-touch-icon.png">
+<link rel="preload" href="../../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="../../fonts/fonts.css">
+<link rel="stylesheet" href="../assets/match.css">
+<style>
+.hero{display:grid;grid-template-columns:140px 1fr;gap:20px;align-items:end;margin:8px 0 18px}
+.hero img,.hero .ph{width:140px;height:140px;border-radius:16px;object-fit:cover;background:var(--stone);display:flex;align-items:center;justify-content:center;font-family:'Archivo',sans-serif;font-weight:800;font-size:44px}
+.hero h1{font-size:clamp(36px,9vw,60px)}
+.hero .hl{margin:10px 0 0;font-weight:600;font-size:17px}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+@media (max-width:520px){.hero{grid-template-columns:1fr;align-items:start}.hero img,.hero .ph{width:120px;height:120px}}
+.intro{margin:0 0 16px}
+.bio{font-size:17px;margin:0}
+.cta{position:sticky;bottom:0;padding:14px 0 max(14px,env(safe-area-inset-bottom));background:linear-gradient(to top,var(--bone) 75%,rgba(242,240,235,0));margin-top:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="mhead">
+    <a href="../" aria-label="Find a Trainer home"><img src="../../images/v2/lockup.svg" alt="Levi Cox Fitness" width="129" height="44"></a>
+  </header>
+  <main id="app" aria-live="polite"><p class="empty">Loading…</p></main>
+</div>
+<footer class="foot">Trainers on Levi Cox Fitness are reviewed by Levi before they're listed. <a href="../#privacy">How we protect your data</a></footer>
+
+<script type="module">
+import { PREVIEW, sb, label, labels, slotLabel, summarizeAvailability, esc, initials, $ } from '../assets/match.js';
+const app = $('#app');
+const q = new URLSearchParams(location.search);
+const token = q.get('s');
+const tags = arr => `<div class="tags">${(arr || []).map(v => `<span class="tag">${esc(v)}</span>`).join('') || '<span class="mut">—</span>'}</div>`;
+const first = n => esc(String(n || 'this trainer').split(' ')[0]);
+
+const SAMPLE = { name: 'Maya R.', headline: 'Strength & fat loss for busy professionals', bio: 'Former D1 sprinter turned strength coach. I help people with packed calendars get strong, lean and pain-free in 3 sessions a week. Big on technique, progressive overload and making it fun.', photo_url: '', languages: ['English', 'Spanish'], years_experience: '6-10', certifications: ['NSCA-CSCS', 'PN'], cert_verified: true, has_insurance: true, cpr_certified: true, specialties: ['lose_fat', 'strength', 'build_muscle'], populations: ['beginner', 'athlete'], injury_experience: ['knee', 'lower_back'], coaching_styles: ['technical', 'tough', 'data'], formats: ['gym', 'home'], gyms: 'Elev8tion Midtown', service_areas: ['Brickell', 'Downtown', 'Midtown / Wynwood'], travels: true, availability: ['mon_early', 'mon_evening', 'wed_early', 'wed_evening', 'fri_early', 'sat_morning'], accepting_clients: true, rate_min: 90, rate_max: 120, offers_packages: true, offers_free_consult: true, for_client: 'Sofia' };
+
+function gone() {
+  document.title = 'Link expired | Levi Cox Fitness';
+  app.innerHTML = `<div class="empty" style="padding:48px 0"><h1 class="d" style="font-size:40px;color:var(--ink)">This link has expired</h1>
+    <p style="margin:12px auto 22px;max-width:44ch">Trainer links last 30 days. Message Levi for a fresh one, or tell us your goals and we'll match you with someone great.</p>
+    <a class="btn btn-primary" href="../client/">Find my trainer →</a></div>`;
+}
+
+function render(t) {
+  document.title = `${t.name} | Trainer profile | Levi Cox Fitness`;
+  const c = t.contact;
+  const tel = c ? String(c.phone || '').replace(/[^\d+]/g, '') : '';
+  const ig = c ? String(c.instagram || '').replace(/^@/, '') : '';
+  const slots = t.availability || [];
+  app.innerHTML = `
+    ${t.for_client ? `<p class="lab mut intro">Picked for ${esc(t.for_client)} by Levi</p>` : `<p class="lab mut intro">Trainer profile</p>`}
+    <section class="hero">
+      ${t.photo_url ? `<img src="${esc(t.photo_url)}" alt="${esc(t.name)}" width="140" height="140">` : `<div class="ph" aria-hidden="true">${initials(t.name)}</div>`}
+      <div><h1 class="d">${esc(c ? c.full_name || t.name : t.name)}</h1>
+        ${t.headline ? `<p class="hl">${esc(t.headline)}</p>` : ''}
+        <div class="badges">
+          ${t.cert_verified ? '<span class="pill ok">✓ Certs verified</span>' : ''}
+          ${t.has_insurance ? '<span class="pill mut">Insured</span>' : ''}
+          ${t.cpr_certified ? '<span class="pill mut">CPR</span>' : ''}
+          ${t.offers_free_consult ? '<span class="pill sig">Free consult</span>' : ''}
+          ${t.accepting_clients === false ? '<span class="pill warn">Waitlist</span>' : ''}
+        </div></div>
+    </section>
+
+    ${t.bio ? `<section class="panel"><p class="bio">${esc(t.bio)}</p></section>` : ''}
+
+    <section class="panel"><div class="kv" style="margin-top:0">
+      <div><span>Specialises in</span>${tags(labels('goals', t.specialties))}</div>
+      <div><span>Experience</span>${esc(t.years_experience || '—')} years${(t.certifications || []).length ? ` · ${esc(t.certifications.join(', '))}` : ''}</div>
+      <div><span>Rates</span>${t.rate_min ? `$${esc(t.rate_min)}–$${esc(t.rate_max)} per session` : 'Ask'}${t.offers_packages ? ' · packages available' : ''}</div>
+      <div><span>Trains</span>${esc(labels('formats', t.formats).join(', ') || '—')}${t.gyms ? ` · ${esc(t.gyms)}` : ''}</div>
+      <div><span>Areas</span>${esc((t.service_areas || []).join(', ') || '—')}${t.travels ? ' · travels to you' : ''}</div>
+      <div><span>Usually available</span>${slots.length ? esc(summarizeAvailability(slots)) : 'Flexible'}</div>
+      ${(t.coaching_styles || []).length ? `<div><span>Coaching style</span>${tags(labels('styles', t.coaching_styles))}</div>` : ''}
+      ${(t.injury_experience || []).length ? `<div><span>Experienced with</span>${tags(labels('injury_areas', t.injury_experience))}</div>` : ''}
+      ${(t.populations || []).length ? `<div><span>Works well with</span>${tags(labels('populations', t.populations))}</div>` : ''}
+      ${(t.languages || []).length ? `<div><span>Languages</span>${esc(t.languages.join(', '))}</div>` : ''}
+    </div></section>
+
+    ${c ? `<section class="panel"><p class="lab">Get in touch with ${first(c.full_name || t.name)}</p>
+      <div class="actions">
+        ${tel ? `<a class="btn btn-primary btn-sm" href="sms:${tel}">Text</a><a class="btn btn-ghost btn-sm" href="https://wa.me/${tel.replace('+', '')}" target="_blank" rel="noopener">WhatsApp</a><a class="btn btn-ghost btn-sm" href="tel:${tel}">Call</a>` : ''}
+        ${c.email ? `<a class="btn btn-ghost btn-sm" href="mailto:${esc(c.email)}">Email</a>` : ''}
+        ${ig ? `<a class="btn btn-ghost btn-sm" href="https://instagram.com/${esc(ig)}" target="_blank" rel="noopener">Instagram</a>` : ''}
+      </div>
+      ${c.preferred_contact ? `<p class="mut" style="font-size:13px;margin:10px 0 0">Prefers ${esc(label('contact', c.preferred_contact)).toLowerCase()}. Mention Levi sent you.</p>` : ''}</section>`
+    : `<div class="cta"><div class="note" style="background:#fff">
+        <b>Like the look of ${first(t.name)}?</b> Reply to Levi's message and he'll introduce you. ${first(t.name)} gets your details only once you both say yes.
+      </div>${t.for_client ? '' : `<a class="btn btn-primary btn-block" style="margin-top:10px" href="../client/">Get matched with ${first(t.name)} or someone like them →</a>`}</div>`}`;
+}
+
+(async () => {
+  if (PREVIEW || q.get('demo')) return render(SAMPLE);
+  if (!token) return gone();
+  try {
+    const c = await sb();
+    const { data, error } = await c.rpc('get_shared_trainer', { p_token: token });
+    if (error) throw error;
+    data ? render(data) : gone();
+  } catch (e) {
+    console.error(e);
+    app.innerHTML = `<p class="note bad">Couldn't load this profile. Check your connection and try again.</p>`;
+  }
+})();
+</script>
+</body>
+</html>
