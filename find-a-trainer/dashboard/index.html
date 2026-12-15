@@ -126,6 +126,7 @@ const api = PREVIEW ? {
   async offer(mid, note) { const m = MOCK.m.find(x => x.id === mid); m.status = 'offered'; m.admin_note = note; m.offered_at = new Date().toISOString(); const c = MOCK.cl.find(x => x.id === m.client_id); if (c.status === 'new') c.status = 'matching'; },
   async setMatch(mid, s) { MOCK.m.find(x => x.id === mid).status = s; },
   async setTrainer(tid, patch) { const t = MOCK.tr.find(x => x.id === tid); if (patch.status) t.status = patch.status; if (patch.verified != null) t.cert_verified = patch.verified; },
+  async share() { return 'demo'; },
   async signOut() { location.search = ''; },
 } : {
   async me() {
@@ -162,11 +163,68 @@ const api = PREVIEW ? {
   async suggest(cid) { return this.rpc('admin_suggest_matches', { p_client: cid, p_limit: 5 }); },
   async offer(mid, note) { return this.rpc('admin_offer_match', { p_match: mid, p_note: note || null }); },
   async setMatch(mid, s) { return this.rpc('admin_set_match_status', { p_match: mid, p_status: s }); },
+  async share(tid, cid, contact) { return this.rpc('admin_share_trainer', { p_trainer: tid, p_client: cid || null, p_include_contact: !!contact }); },
   async setTrainer(tid, patch) { return this.rpc('admin_set_trainer', { p_trainer: tid, p_status: patch.status || null, p_verified: patch.verified ?? null, p_note: null }); },
   async signOut() { const c = await sb(); await c.auth.signOut(); location.reload(); },
 };
 
 async function act(fn, ok) { try { await fn(); if (ok) toast(ok); route(); } catch (e) { console.error(e); toast(e.message || 'Something went wrong', true); } }
+
+// ---------- share a trainer's profile with a client ----------
+const SHARE_SVG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>';
+const profileUrl = tok => new URL(`../profile/?s=${encodeURIComponent(tok)}${tok === 'demo' ? '&demo=1' : ''}`, location.href).href;
+function shareTrainer(t, client) {
+  const p = t.profiles || {};
+  const tName = t.display_name || p.full_name || 'this trainer';
+  const tFirst = tName.split(' ')[0];
+  const cp = client ? client.profiles || {} : null;
+  const cFirst = cp ? (cp.full_name || '').split(' ')[0] : '';
+  const d = $('#dlg'); const box = $('#dlg-in');
+  let url = '';
+  const message = () => cFirst
+    ? `Hey ${cFirst}, here's a trainer I think would be a great fit for you: ${tName}${tName.endsWith('.') ? '' : '.'} Take a look and let me know if you'd like me to introduce you.\n\n${url}\n\nLevi`
+    : `Here's a Miami trainer I'd recommend: ${tName}${t.headline ? ` (${t.headline})` : ''}. Take a look and let me know if you'd like an intro.\n\n${url}\n\nLevi`;
+
+  const step1 = () => {
+    box.innerHTML = `<h2 class="d">Share ${esc(tFirst)}'s profile</h2>
+      <p class="mut" style="margin:0">${cFirst ? `Creates a private link for ${esc(cFirst)}.` : 'Creates a private link you can send to any client.'} They can open it without an account. It shows ${esc(tFirst)}'s photo, bio, specialties, areas, availability and rates. The link lasts 30 days.</p>
+      <label class="check"><input type="checkbox" id="sh-contact"><span><b>Include ${esc(tFirst)}'s contact details</b><br><span class="mut">Phone, email and Instagram. Only tick this if ${esc(tFirst)} has agreed to be contacted directly. Otherwise the client asks you for an intro.</span></span></label>
+      <div class="actions" style="justify-content:flex-end;margin:0"><button class="btn btn-ghost btn-sm" type="button" id="sh-x">Cancel</button><button class="btn btn-primary btn-sm" type="button" id="sh-go">Create link</button></div>`;
+    $('#sh-x').onclick = () => d.close();
+    $('#sh-go').onclick = async e => {
+      e.target.disabled = true; e.target.textContent = 'Creating…';
+      try { url = profileUrl(await api.share(t.id, client && client.id, $('#sh-contact').checked)); step2(); }
+      catch (err) { console.error(err); toast(err.message || 'Could not create link', true); e.target.disabled = false; e.target.textContent = 'Create link'; }
+    };
+  };
+  const step2 = () => {
+    const tel = cp ? String(cp.phone || '').replace(/[^\d+]/g, '') : '';
+    const body = encodeURIComponent(message());
+    box.innerHTML = `<h2 class="d">Link ready</h2>
+      <label class="sr" for="sh-url">Profile link</label><input type="text" id="sh-url" readonly value="${esc(url)}">
+      <label class="sr" for="sh-msg">Message</label><textarea id="sh-msg" rows="5">${esc(message())}</textarea>
+      <div class="actions" style="margin:0">
+        ${navigator.share ? `<button class="btn btn-primary btn-sm" type="button" id="sh-native">${SHARE_SVG} Share…</button>` : ''}
+        ${tel ? `<a class="btn ${navigator.share ? 'btn-ghost' : 'btn-primary'} btn-sm" id="sh-sms" href="sms:${tel}?&body=${body}">Text ${esc(cFirst)}</a><a class="btn btn-ghost btn-sm" id="sh-wa" href="https://wa.me/${tel.replace('+', '')}?text=${body}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+        ${cp && cp.email ? `<a class="btn btn-ghost btn-sm" id="sh-mail" href="mailto:${esc(cp.email)}?subject=${encodeURIComponent(`A trainer for you: ${tName}`)}&body=${body}">Email</a>` : ''}
+        <button class="btn btn-ghost btn-sm" type="button" id="sh-copy">Copy message</button>
+        <a class="btn btn-ghost btn-sm" href="${esc(url)}" target="_blank" rel="noopener">Preview</a>
+      </div>
+      <div class="actions" style="justify-content:flex-end;margin:0"><button class="btn btn-ghost btn-sm" type="button" id="sh-done">Done</button></div>`;
+    const msg = () => $('#sh-msg').value;
+    // keep the SMS / WhatsApp / email links in step with any edits to the message
+    $('#sh-msg').addEventListener('input', () => {
+      const b = encodeURIComponent(msg());
+      if ($('#sh-sms')) $('#sh-sms').href = `sms:${tel}?&body=${b}`;
+      if ($('#sh-wa')) $('#sh-wa').href = `https://wa.me/${tel.replace('+', '')}?text=${b}`;
+      if ($('#sh-mail')) $('#sh-mail').href = `mailto:${cp.email}?subject=${encodeURIComponent(`A trainer for you: ${tName}`)}&body=${b}`;
+    });
+    if ($('#sh-native')) $('#sh-native').onclick = async () => { try { await navigator.share({ title: `${tName} | Levi Cox Fitness`, text: msg().replace(url, '').trim(), url }); } catch (e) { if (e.name !== 'AbortError') toast('Sharing failed. Use Copy instead.', true); } };
+    $('#sh-copy').onclick = async () => { try { await navigator.clipboard.writeText(msg()); toast('Message and link copied'); } catch { $('#sh-msg').select(); toast('Press copy to finish', true); } };
+    $('#sh-done').onclick = () => d.close();
+  };
+  d.onclose = null; step1(); d.showModal();
+}
 
 // ============================================================================
 // Signed out
@@ -350,6 +408,7 @@ async function renderAdmin(me) {
           ${scoreBars(m.breakdown)}
           ${m.decline_reason ? `<p class="mut" style="font-size:13px;margin-top:8px">Reason: ${esc(m.decline_reason)}</p>` : ''}
           <div class="actions">${['suggested', 'withdrawn'].includes(m.status) ? `<button class="btn btn-primary btn-sm" data-offer="${m.id}">Send intro to trainer</button>` : ''}
+          ${t.status === 'approved' ? `<button class="btn btn-ghost btn-sm" data-share-t="${t.id}" data-share-c="${c.id}">${SHARE_SVG} Share with ${esc((p.full_name || 'client').split(' ')[0])}</button>` : ''}
           ${['offered', 'trainer_accepted'].includes(m.status) ? `<button class="btn btn-ghost btn-sm" data-withdraw="${m.id}">Withdraw</button>` : ''}
           ${m.status === 'client_confirmed' ? `<button class="btn btn-ghost btn-sm" data-end="${m.id}">Mark ended</button>` : ''}</div></div>`; }).join('')}</div>` : ''}
       ${isOpen ? `<div class="kv">
@@ -383,6 +442,7 @@ async function renderAdmin(me) {
       <details class="more"><summary>Bio</summary><p style="margin:0">${esc(t.bio || '')}</p></details>
       <div class="actions">
         ${t.status !== 'approved' ? `<button class="btn btn-primary btn-sm" data-tstatus="approved" data-t="${t.id}">Approve</button>` : `<button class="btn btn-ghost btn-sm" data-tstatus="paused" data-t="${t.id}">Pause</button>`}
+        ${t.status === 'approved' ? `<button class="btn btn-dark btn-sm" data-share-t="${t.id}">${SHARE_SVG} Share profile</button>` : ''}
         <button class="btn btn-ghost btn-sm" data-verify="${!t.cert_verified}" data-t="${t.id}">${t.cert_verified ? 'Unverify certs' : 'Mark certs verified'}</button>
         ${t.status === 'pending' ? `<button class="btn btn-ghost btn-sm" data-tstatus="rejected" data-t="${t.id}">Reject</button>` : ''}
       </div></article>`;
@@ -426,6 +486,7 @@ async function renderAdmin(me) {
   $$('[data-withdraw]').forEach(b => b.addEventListener('click', async () => { if (await ask({ title: 'Withdraw intro?', confirm: 'Withdraw', danger: true })) act(() => api.setMatch(b.dataset.withdraw, 'withdrawn'), 'Withdrawn'); }));
   $$('[data-end]').forEach(b => b.addEventListener('click', async () => { if (await ask({ title: 'Mark match as ended?', confirm: 'Mark ended', danger: true })) act(() => api.setMatch(b.dataset.end, 'ended'), 'Marked ended'); }));
   $$('[data-tstatus]').forEach(b => b.addEventListener('click', () => act(() => api.setTrainer(b.dataset.t, { status: b.dataset.tstatus }), `Trainer ${b.dataset.tstatus}`)));
+  $$('[data-share-t]').forEach(b => b.addEventListener('click', () => shareTrainer(T[b.dataset.shareT], b.dataset.shareC ? C[b.dataset.shareC] : null)));
   $$('[data-verify]').forEach(b => b.addEventListener('click', () => act(() => api.setTrainer(b.dataset.t, { verified: b.dataset.verify === 'true' }), 'Updated')));
 }
 
