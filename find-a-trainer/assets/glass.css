@@ -1,0 +1,83 @@
+/* Trainer Match: "Photo Glass" theme.
+   Applies to pages with <body class="glass"> (forms, dashboard, shared profile).
+   A dimmed photo of the gym sits behind everything; cards are frosted glass over it.
+   Header, admin tab bar, sticky bars and dialogs are stronger glass because they
+   float over scrolling content. */
+body.glass{
+  --bg:#0B0B0C;--fg:#F7F4EE;--mut:#C9C3B8;--card:rgba(24,24,26,.55);--field:rgba(255,255,255,.08);--soft:rgba(255,255,255,.12);--line:rgba(255,255,255,.16);--note:rgba(255,91,31,.16);
+  --glass:rgba(20,20,22,.5);--glass-strong:rgba(28,28,30,.74);--glass-b:rgba(255,255,255,.18);--glass-s:0 14px 40px rgba(0,0,0,.5);--blur:blur(22px) saturate(1.6);
+  --card-s:inset 0 1px 0 rgba(255,255,255,.08),0 10px 30px rgba(0,0,0,.35);--r-card:18px;--r-ctl:14px;
+  --ink:#F7F4EE;--bone:#0B0B0C;--stone:rgba(255,255,255,.12);--rule:rgba(255,255,255,.16);--inkmut:#C9C3B8;
+  --ok:#6FD39C;--warn:#F2B65B;--bad:#FF8D84;--signal-ink:#FF8A5C;
+  background:var(--bg);color:var(--fg);color-scheme:dark
+}
+body.glass::before{content:"";position:fixed;inset:0;z-index:-2;background:#0B0B0C url(../../images/v2/web/gym-bg.jpg) 62% 40%/cover no-repeat}
+@supports (background-image:image-set(url(x.webp) type("image/webp"))){
+  body.glass::before{background-image:image-set(url(../../images/v2/web/gym-bg.webp) type("image/webp"),url(../../images/v2/web/gym-bg.jpg) type("image/jpeg"))}
+}
+body.glass::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(180deg,rgba(11,11,12,.55),rgba(11,11,12,.82) 55%,rgba(11,11,12,.92))}
+/* a trainer's public profile: show the empty side of the room, never Levi behind another trainer */
+body.glass.is-profile::before{background-position:100% 40%}
+
+/* header */
+.glass .mhead{position:sticky;top:0;z-index:30;margin:0 -20px;padding:10px 20px;background:var(--glass);border-bottom:1px solid var(--glass-b);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.glass .mhead img{height:38px;filter:invert(1)}
+.glass .linkbtn{color:var(--fg)}
+.glass .preview{background:#000}
+
+/* surfaces */
+.glass .panel,.glass .item,.glass .rv,.glass .inj,.glass .otp,.glass .check,.glass .yn-row{background:var(--card);border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--card-s);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.glass .item .item{background:var(--soft);box-shadow:none;border-color:transparent;-webkit-backdrop-filter:none;backdrop-filter:none}
+.glass .tag{background:var(--soft);color:var(--fg)}
+.glass .tag.hl{background:var(--signal);color:#111}
+.glass .stat{background:rgba(255,255,255,.1);color:var(--fg);border-radius:var(--r-card);border:1px solid var(--line);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.glass .note{background:var(--note);border-left-color:var(--signal)}
+.glass .tcard img,.glass .tcard .ph{border-radius:16px;background:var(--soft);color:var(--fg)}
+.glass .bar i{background:var(--soft)}
+.glass .progress{background:var(--soft);height:4px}
+.glass .pill{border-width:1px}
+.glass .empty{color:var(--mut)}
+.glass .foot{color:var(--mut)}
+
+/* controls */
+.glass .btn{border-radius:var(--r-ctl)}
+.glass .btn-primary{color:#111}
+.glass .btn-ghost{border:1px solid var(--fg);color:var(--fg)}
+.glass .btn-dark{background:var(--fg);color:#111}
+.glass input[type=text],.glass input[type=email],.glass input[type=tel],.glass input[type=number],.glass input[type=url],.glass select,.glass textarea{background-color:var(--field);color:var(--fg);border:1px solid var(--line);border-radius:var(--r-ctl)}
+.glass input::placeholder,.glass textarea::placeholder{color:rgba(247,244,238,.45)}
+.glass input:focus,.glass select:focus,.glass textarea:focus{border-color:var(--fg)}
+.glass select{background-image:linear-gradient(45deg,transparent 50%,var(--fg) 50%),linear-gradient(135deg,var(--fg) 50%,transparent 50%);background-position:calc(100% - 20px) 50%,calc(100% - 14px) 50%;background-size:6px 6px;background-repeat:no-repeat}
+.glass select option{background:#1a1a1c;color:var(--fg)}
+.glass .card-opt,.glass .chip,.glass .slot,.glass .yn-btns button{background:var(--field);color:var(--fg);border:1px solid var(--line)}
+.glass .card-opt[aria-checked=true],.glass .chip[aria-pressed=true],.glass .yn-btns button[aria-pressed=true]{background:var(--fg);color:#111;border-color:var(--fg)}
+.glass .card-opt[aria-checked=true] span{color:#111;opacity:.7}
+.glass .slot[aria-pressed=true]{background:var(--signal);border-color:var(--signal)}
+.glass .check input{accent-color:var(--signal)}
+.glass .switch input{background:rgba(255,255,255,.2)}
+
+/* sticky bars */
+.glass .wnav{position:sticky;isolation:isolate;background:none;padding:10px 0 max(10px,env(safe-area-inset-bottom))}
+.glass .wnav::before{content:"";position:absolute;inset:0 -20px;z-index:-1;background:var(--glass);border-top:1px solid var(--glass-b);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.glass .cta{background:none}
+.glass .cta .note{background:var(--glass-strong);border:1px solid var(--glass-b);border-left:3px solid var(--signal);border-radius:16px;box-shadow:var(--glass-s);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.glass .hero img,.glass .hero .ph{border-radius:22px;background:var(--soft);color:var(--fg)}
+
+/* admin tabs: floating glass pill with a bubble that slides to the selected tab */
+.glass .tabs{position:fixed;left:12px;right:12px;bottom:max(12px,env(safe-area-inset-bottom));z-index:30;max-width:520px;margin:0 auto;padding:6px;gap:0;display:grid;grid-template-columns:repeat(var(--n,3),1fr);border-radius:24px;background:var(--glass);border:1px solid var(--glass-b);box-shadow:var(--glass-s),inset 0 1px 0 var(--glass-b);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur);overflow:visible}
+.glass .tabs .bubble{position:absolute;left:6px;top:6px;bottom:6px;width:calc((100% - 12px) / var(--n,3));border-radius:18px;background:rgba(255,91,31,.28);border:1px solid rgba(255,140,90,.55);box-shadow:inset 0 1px 0 var(--glass-b),0 4px 14px rgba(255,91,31,.25);transform:translateX(calc(var(--i,0) * 100%));transition:transform .5s cubic-bezier(.34,1.56,.64,1);pointer-events:none}
+.glass .tab{position:relative;z-index:1;border:0;border-radius:18px;min-height:48px;color:var(--mut);background:transparent}
+.glass .tab[aria-selected=true]{color:var(--fg);background:transparent}
+.glass .wide,.glass .wrap{padding-bottom:96px}
+
+/* dialogs + toast */
+.glass dialog.sheet{background:var(--glass-strong);color:var(--fg);border:1px solid var(--glass-b);-webkit-backdrop-filter:var(--blur);backdrop-filter:var(--blur)}
+.glass dialog.sheet::backdrop{background:rgba(0,0,0,.45)}
+.glass .toast{background:var(--fg);color:#111;border-radius:16px}
+.glass .toast.bad{background:var(--bad);color:#111}
+
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass .mhead,.glass .tabs,.glass .wnav::before,.glass dialog.sheet,.glass .cta .note{background:#1a1a1c}
+  .glass .panel,.glass .item,.glass .rv,.glass .inj,.glass .otp,.glass .check,.glass .yn-row,.glass .stat{background:rgba(24,24,26,.92)}
+}
+@media (prefers-reduced-motion:reduce){.glass .tabs .bubble{transition:none}}
