@@ -5,15 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Dashboard | Find a Trainer | Levi Cox Fitness</title>
 <meta name="robots" content="noindex, nofollow">
-<meta name="theme-color" content="#F2F0EB">
+<meta name="theme-color" content="#0B0B0C">
 <link rel="icon" href="../../favicon.ico" sizes="48x48">
 <link rel="icon" href="../../favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="../../apple-touch-icon.png">
 <link rel="preload" href="../../fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="../../fonts/fonts.css">
 <link rel="stylesheet" href="../assets/match.css">
+<link rel="stylesheet" href="../assets/glass.css">
 </head>
-<body>
+<body class="glass">
 <div class="wide">
   <header class="mhead">
     <a href="../" aria-label="Find a Trainer home"><img src="../../images/v2/lockup.svg" alt="Levi Cox Fitness" width="129" height="44"></a>
@@ -384,6 +385,8 @@ function healthBlock(h) {
 // Admin dashboard (Levi)
 // ============================================================================
 let adminTab = sessionStorage.getItem('lcf-admin-tab') || 'clients';
+const TAB_ORDER = ['clients', 'trainers', 'pipeline'];
+let prevAdminTab = adminTab;
 let openClient = null;
 async function renderAdmin(me) {
   const { trainers, clients, matches } = await api.adminData();
@@ -465,7 +468,7 @@ async function renderAdmin(me) {
       <div class="stat"><b>${n('trainer_accepted')}</b><span>Awaiting client</span></div>
       <div class="stat"><b>${n('client_confirmed')}</b><span>Connected</span></div>
     </div>
-    <div class="tabs" role="tablist">
+    <div class="tabs" role="tablist" style="--n:3;--i:${TAB_ORDER.indexOf(prevAdminTab)}"><span class="bubble" aria-hidden="true"></span>
       <button class="tab" role="tab" data-tab="clients" aria-selected="${adminTab === 'clients'}">Clients${newC.length ? `<span class="n">${newC.length}</span>` : ''}</button>
       <button class="tab" role="tab" data-tab="trainers" aria-selected="${adminTab === 'trainers'}">Trainers${pendingT.length ? `<span class="n">${pendingT.length}</span>` : ''}</button>
       <button class="tab" role="tab" data-tab="pipeline" aria-selected="${adminTab === 'pipeline'}">Pipeline</button>
@@ -476,7 +479,9 @@ async function renderAdmin(me) {
       ${adminTab === 'pipeline' ? pipeline() : ''}
     </div>`;
 
-  $$('[data-tab]').forEach(b => b.addEventListener('click', () => { adminTab = b.dataset.tab; sessionStorage.setItem('lcf-admin-tab', adminTab); route(); }));
+  // slide the bubble from the previous tab to the current one
+  const tabsEl = $('.tabs'); requestAnimationFrame(() => requestAnimationFrame(() => { tabsEl.style.setProperty('--i', TAB_ORDER.indexOf(adminTab)); prevAdminTab = adminTab; }));
+  $$('[data-tab]').forEach(b => b.addEventListener('click', () => { prevAdminTab = adminTab; adminTab = b.dataset.tab; sessionStorage.setItem('lcf-admin-tab', adminTab); route(); }));
   $$('[data-open]').forEach(b => b.addEventListener('click', () => { openClient = openClient === b.dataset.open ? null : b.dataset.open; route(); }));
   $$('[data-suggest]').forEach(b => b.addEventListener('click', () => { b.disabled = true; b.textContent = 'Scoring…'; act(() => api.suggest(b.dataset.suggest), 'Shortlist updated'); }));
   $$('[data-offer]').forEach(b => b.addEventListener('click', async () => {
