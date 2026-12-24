@@ -105,6 +105,7 @@ label.f,legend{display:block;font-weight:600;margin:18px 0 7px}
 dialog{max-width:600px;margin:0 auto}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#waitlist fieldset{margin-top:20px}#waitlist legend{margin:0 0 7px;padding:0}
 .hp{position:absolute;left:-9999px}
 .join[disabled]{opacity:.6}
 .err a{text-decoration:underline;text-underline-offset:3px}
@@ -165,16 +166,17 @@ wl.addEventListener('close',()=>{document.body.style.overflow=''});
 $('#x').onclick=()=>wl.close();wl.onclick=e=>{if(e.target===wl)wl.close()};
 const say=(t,el)=>{er.textContent=t;er.hidden=!t;if(el)el.focus()};
 const done=()=>{f.reset();f.hidden=true;ok.hidden=false;ok.focus()};
-const fail=()=>{const d=new FormData(f),body=`Name: ${d.get('name')}\nEmail: ${d.get('email')}\nGoal: ${d.get('goal')||'-'}\nTimes: ${d.getAll('times').join(', ')||'-'}`;
- say("That didn't send. ");const a=document.createElement('a');a.href=`mailto:${MAIL}?subject=${encodeURIComponent('Melbourne waitlist')}&body=${encodeURIComponent(body)}`;a.textContent='Email me your details instead';er.append(a,'.')};
+const ways=lead=>{const d=new FormData(f),body=`Name: ${d.get('name')}\nEmail: ${d.get('email')}\nGoal: ${d.get('goal')||'-'}\nTimes: ${d.getAll('times').join(', ')||'-'}`;
+ say(lead);const link=(h,t)=>{const a=document.createElement('a');a.href=h;a.textContent=t;return a},m=encodeURIComponent('Melbourne waitlist\n'+body);
+ er.append('Send me your details by ',link(`https://wa.me/61404263024?text=${m}`,'WhatsApp'),' or ',link(`mailto:${MAIL}?subject=${encodeURIComponent('Melbourne waitlist')}&body=${encodeURIComponent(body)}`,'email'),' instead.');er.scrollIntoView?.({block:'center'})};
 f.onsubmit=async e=>{e.preventDefault();const n=$('#nm'),m=$('#em');
  if(!n.value.trim())return say('Add your first name.',n);
  if(!/^\S+@\S+\.\S+$/.test(m.value.trim()))return say('Check your email address.',m);
  say('');if(PREVIEW)return done();if(btn.disabled)return;btn.disabled=true;btn.textContent='Sending';
- const d=new FormData(f),t=d.getAll('times');d.delete('times');if(t.length)d.set('times',t.join(', '));
- try{const r=await fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',headers:{Accept:'application/json'},body:d}),j=await r.json().catch(()=>({}));
-  if(!r.ok||String(j.success)==='false')throw 0;done()}catch{fail()}
- btn.disabled=false;btn.textContent='Join the waitlist'};
+ const c=new AbortController(),slow=setTimeout(()=>ways('Still sending, this can take a minute. In a hurry? '),10000),tm=setTimeout(()=>c.abort(),100000),d=new FormData(f),t=d.getAll('times');d.delete('times');if(t.length)d.set('times',t.join(', '));
+ try{const r=await fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',headers:{Accept:'application/json'},body:d,signal:c.signal}),j=await r.json().catch(()=>({}));
+  if(!r.ok||String(j.success)==='false')throw 0;done();say('')}catch{ways('That may not have sent. ')}
+ clearTimeout(tm);clearTimeout(slow);btn.disabled=false;btn.textContent='Join the waitlist'};
 const st=$('.strip');st.onkeydown=e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k){e.preventDefault();st.scrollBy({left:270*k,behavior:'smooth'})}};
 }</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "f33d518409194d54966c510f856a7622"}'></script><!-- End Cloudflare Web Analytics -->
