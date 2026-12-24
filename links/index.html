@@ -87,8 +87,9 @@ dialog{--ln:#11111126;--fld:#fff}
 .pr li{display:flex;justify-content:space-between;align-items:baseline;gap:16px;padding:13px 0;border-bottom:1px solid var(--ln)}
 .pr span span{display:block;color:var(--mut);font-size:15px}
 .pr .big{font-size:23px;white-space:nowrap}
+label.f small{font-weight:400;font-size:15px;color:var(--mut)}
 label.f,legend{display:block;font-weight:600;margin:18px 0 7px}
-#waitlist input[type=text],#waitlist input[type=email]{width:100%;height:52px;border-radius:8px;border:1.5px solid var(--mut);background:var(--fld);color:inherit;font:16px Inter,sans-serif;padding:0 14px}
+#waitlist input[type=text],#waitlist input[type=tel],#waitlist input[type=email]{width:100%;height:52px;border-radius:8px;border:1.5px solid var(--mut);background:var(--fld);color:inherit;font:16px Inter,sans-serif;padding:0 14px}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips label{position:relative}.chips input{position:absolute;opacity:0;inset:0;width:100%;height:100%;margin:0}
 .chips span{display:flex;align-items:center;min-height:46px;padding:0 15px;border:1.5px solid var(--mut);border-radius:8px;font-weight:500}
@@ -148,6 +149,7 @@ dialog{max-width:600px;margin:0 auto}
 <form id="f" novalidate action="https://formsubmit.co/levicoxfitness@gmail.com" method="POST"><h3>Join the waitlist</h3>
 <label class="f" for="nm">First name</label><input type="text" id="nm" name="name" required autocomplete="given-name">
 <label class="f" for="em">Email</label><input type="email" id="em" name="email" required autocomplete="email" inputmode="email">
+<label class="f" for="ph">Phone <small>(optional)</small></label><input type="tel" id="ph" name="phone" autocomplete="tel" inputmode="tel">
 <fieldset><legend>Your main goal</legend><div class="chips"><label><input type="radio" name="goal" id="g1" value="Build muscle"><span>Build muscle</span></label><label><input type="radio" name="goal" id="g2" value="Get stronger"><span>Get stronger</span></label><label><input type="radio" name="goal" id="g3" value="Lose fat"><span>Lose fat</span></label><label><input type="radio" name="goal" id="g4" value="Not sure yet"><span>Not sure yet</span></label></div></fieldset>
 <fieldset><legend>Times that suit you</legend><div class="chips"><label><input type="checkbox" id="t1" name="times" value="Mornings"><span>Mornings</span></label><label><input type="checkbox" id="t2" name="times" value="Daytime"><span>Daytime</span></label><label><input type="checkbox" id="t3" name="times" value="Evenings"><span>Evenings</span></label><label><input type="checkbox" id="t4" name="times" value="Saturdays"><span>Saturdays</span></label></div></fieldset>
 <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
@@ -166,7 +168,7 @@ wl.addEventListener('close',()=>{document.body.style.overflow=''});
 $('#x').onclick=()=>wl.close();wl.onclick=e=>{if(e.target===wl)wl.close()};
 const say=(t,el)=>{er.textContent=t;er.hidden=!t;if(el)el.focus()};
 const done=()=>{f.reset();f.hidden=true;ok.hidden=false;ok.focus()};
-const ways=lead=>{const d=new FormData(f),body=`Name: ${d.get('name')}\nEmail: ${d.get('email')}\nGoal: ${d.get('goal')||'-'}\nTimes: ${d.getAll('times').join(', ')||'-'}`;
+const ways=lead=>{const d=new FormData(f),body=`Name: ${d.get('name')}\nEmail: ${d.get('email')}\nPhone: ${d.get('phone')||'-'}\nGoal: ${d.get('goal')||'-'}\nTimes: ${d.getAll('times').join(', ')||'-'}`;
  say(lead);const link=(h,t)=>{const a=document.createElement('a');a.href=h;a.textContent=t;return a},m=encodeURIComponent('Melbourne waitlist\n'+body);
  er.append('Send me your details by ',link(`https://wa.me/61404263024?text=${m}`,'WhatsApp'),' or ',link(`mailto:${MAIL}?subject=${encodeURIComponent('Melbourne waitlist')}&body=${encodeURIComponent(body)}`,'email'),' instead.');er.scrollIntoView?.({block:'center'})};
 f.onsubmit=async e=>{e.preventDefault();const n=$('#nm'),m=$('#em');
