@@ -147,16 +147,16 @@ dialog{max-width:600px;margin:0 auto}
 <li><span>Single session</span><b class="big">$100</b></li>
 <li><span>10 sessions<span>$90 each</span></span><b class="big">$900</b></li></ul>
 <form id="f" novalidate action="https://formsubmit.co/levicoxfitness@gmail.com" method="POST"><h3>Join the waitlist</h3>
-<label class="f" for="nm">First name</label><input type="text" id="nm" name="name" required autocomplete="given-name">
-<label class="f" for="em">Email</label><input type="email" id="em" name="email" required autocomplete="email" inputmode="email">
-<label class="f" for="ph">Phone <small>(optional)</small></label><input type="tel" id="ph" name="phone" autocomplete="tel" inputmode="tel">
+<label class="f" for="nm">First name</label><input type="text" id="nm" name="name" maxlength="80" required autocomplete="given-name">
+<label class="f" for="em">Email</label><input type="email" id="em" name="email" maxlength="200" required autocomplete="email" inputmode="email">
+<label class="f" for="ph">Phone <small>(optional)</small></label><input type="tel" id="ph" name="phone" maxlength="40" autocomplete="tel" inputmode="tel">
 <fieldset><legend>Your main goal</legend><div class="chips"><label><input type="radio" name="goal" id="g1" value="Build muscle"><span>Build muscle</span></label><label><input type="radio" name="goal" id="g2" value="Get stronger"><span>Get stronger</span></label><label><input type="radio" name="goal" id="g3" value="Lose fat"><span>Lose fat</span></label><label><input type="radio" name="goal" id="g4" value="Not sure yet"><span>Not sure yet</span></label></div></fieldset>
 <fieldset><legend>Times that suit you</legend><div class="chips"><label><input type="checkbox" id="t1" name="times" value="Mornings"><span>Mornings</span></label><label><input type="checkbox" id="t2" name="times" value="Daytime"><span>Daytime</span></label><label><input type="checkbox" id="t3" name="times" value="Evenings"><span>Evenings</span></label><label><input type="checkbox" id="t4" name="times" value="Saturdays"><span>Saturdays</span></label></div></fieldset>
 <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
 <input type="hidden" name="_subject" value="Melbourne waitlist: new sign-up">
 <input type="hidden" name="_template" value="table"><input type="hidden" name="_captcha" value="false">
 <p class="err" id="er" role="alert" hidden></p>
-<button class="join" type="submit">Join the waitlist</button><p class="note">Your details go straight to me by email.</p></form>
+<button class="join" type="submit">Join the waitlist</button><p class="note">Your details go straight to me.</p></form>
 <div id="ok" tabindex="-1" hidden><h3>You're on the list.</h3><p>I'll email you before bookings open.</p></div>
 </div></dialog>
 <script>{
@@ -171,13 +171,16 @@ const done=()=>{f.reset();f.hidden=true;ok.hidden=false;ok.focus()};
 const ways=lead=>{const d=new FormData(f),body=`Name: ${d.get('name')}\nEmail: ${d.get('email')}\nPhone: ${d.get('phone')||'-'}\nGoal: ${d.get('goal')||'-'}\nTimes: ${d.getAll('times').join(', ')||'-'}`;
  say(lead);const link=(h,t)=>{const a=document.createElement('a');a.href=h;a.textContent=t;return a},m=encodeURIComponent('Melbourne waitlist\n'+body);
  er.append('Send me your details by ',link(`https://wa.me/61404263024?text=${m}`,'WhatsApp'),' or ',link(`mailto:${MAIL}?subject=${encodeURIComponent('Melbourne waitlist')}&body=${encodeURIComponent(body)}`,'email'),' instead.');er.scrollIntoView?.({block:'center'})};
+// Saves to the Trainer Match database (supabase/melbourne-waitlist.sql), which emails Levi. If it can't be reached, FormSubmit is used instead.
+const save=async d=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),8000),g=k=>d.get(k)||null;
+ try{const r=await fetch('https://tqivbwyjczzzutcskkzz.supabase.co/rest/v1/rpc/join_melbourne_waitlist',{method:'POST',headers:{apikey:'sb_publishable_d6OZYr_5H5o3o7C8h7tMbA_05ZbJcQw','Content-Type':'application/json'},body:JSON.stringify({p_name:g('name'),p_email:g('email'),p_phone:g('phone'),p_goal:g('goal'),p_times:g('times'),p_hp:g('_honey')}),signal:c.signal});return r.ok}catch{return false}finally{clearTimeout(t)}};
 f.onsubmit=async e=>{e.preventDefault();const n=$('#nm'),m=$('#em');
  if(!n.value.trim())return say('Add your first name.',n);
  if(!/^\S+@\S+\.\S+$/.test(m.value.trim()))return say('Check your email address.',m);
  say('');if(PREVIEW)return done();if(btn.disabled)return;btn.disabled=true;btn.textContent='Sending';
  const c=new AbortController(),slow=setTimeout(()=>ways('Still sending, this can take a minute. In a hurry? '),10000),tm=setTimeout(()=>c.abort(),100000),d=new FormData(f),t=d.getAll('times');d.delete('times');if(t.length)d.set('times',t.join(', '));
- try{const r=await fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',headers:{Accept:'application/json'},body:d,signal:c.signal}),j=await r.json().catch(()=>({}));
-  if(!r.ok||String(j.success)==='false')throw 0;done();say('')}catch{ways('That may not have sent. ')}
+ try{if(!await save(d)){const r=await fetch('https://formsubmit.co/ajax/'+MAIL,{method:'POST',headers:{Accept:'application/json'},body:d,signal:c.signal}),j=await r.json().catch(()=>({}));
+  if(!r.ok||String(j.success)==='false')throw 0}done();say('')}catch{ways('That may not have sent. ')}
  clearTimeout(tm);clearTimeout(slow);btn.disabled=false;btn.textContent='Join the waitlist'};
 const st=$('.strip');st.onkeydown=e=>{const k={ArrowRight:1,ArrowLeft:-1}[e.key];if(k){e.preventDefault();st.scrollBy({left:270*k,behavior:'smooth'})}};
 }</script>
