@@ -546,11 +546,58 @@ create policy "trainer photos delete" on storage.objects for delete to authentic
 
 -- ---------------------------------------------------------------------------
 -- New-submission email alerts
--- On the first insert into clients or trainers, post a short summary to a
--- Zapier webhook, which emails Levi. Uses pg_net (async, never blocks the
--- insert). Health details (client_health, injury areas) are never sent.
+-- On the first insert into clients or trainers, email Levi a short summary
+-- through FormSubmit. The email is queued in private.alert_outbox and sent in
+-- the background (pg_net), so it never blocks a sign-up. A job every 10 minutes
+-- resends anything not confirmed (5 tries). Health details (client_health,
+-- injury areas) are never sent. Replaced a Zapier webhook on 24 Dec 2026.
 -- ---------------------------------------------------------------------------
 create extension if not exists pg_net with schema extensions;
+create extension if not exists pg_cron;
+create schema if not exists private;
+revoke all on schema private from public, anon, authenticated;
+
+create table if not exists private.alert_outbox (
+  id          bigint generated always as identity primary key,
+  created_at  timestamptz not null default now(),
+  body        jsonb not null,
+  request     bigint,
+  tries       int not null default 0,
+  tried_at    timestamptz,
+  sent_at     timestamptz
+);
+revoke all on private.alert_outbox from public, anon, authenticated;
+
+create or replace function private.send_alert(p_id bigint) returns void
+language plpgsql security definer set search_path = '' as $$
+declare b jsonb; r bigint;
+begin
+  select body into b from private.alert_outbox where id = p_id and sent_at is null;
+  if b is null then return; end if;
+  r := net.http_post(
+    url := 'https://formsubmit.co/ajax/levicoxfitness@gmail.com',
+    body := b || '{"_template":"table","_captcha":"false"}'::jsonb,
+    headers := '{"Content-Type":"application/json","Accept":"application/json","Origin":"https://levicox.com","Referer":"https://levicox.com/find-a-trainer/"}'::jsonb,
+    timeout_milliseconds := 240000);
+  update private.alert_outbox set request = r, tries = tries + 1, tried_at = now() where id = p_id;
+end $$;
+
+create or replace function private.check_alerts() returns void
+language plpgsql security definer set search_path = '' as $$
+declare a record;
+begin
+  update private.alert_outbox o set sent_at = now()
+    from net._http_response h
+   where o.sent_at is null and h.id = o.request
+     and h.status_code = 200 and h.content ~ '"success"\s*:\s*"?true';
+  for a in select id from private.alert_outbox
+            where sent_at is null and tries < 5
+              and coalesce(tried_at, created_at) < now() - interval '8 minutes'
+            order by created_at limit 20
+  loop perform private.send_alert(a.id); end loop;
+  delete from private.alert_outbox where sent_at < now() - interval '7 days';
+end $$;
+revoke all on all functions in schema private from public, anon, authenticated;
 
 create or replace function public.notify_new_submission()
 returns trigger
@@ -560,35 +607,51 @@ set search_path = public, extensions
 as $$
 declare
   p public.profiles%rowtype;
-  payload jsonb;
+  who text;
+  b jsonb;
+  v_id bigint;
 begin
   select * into p from public.profiles where id = new.id;
+  who := coalesce(nullif(regexp_replace(btrim(p.full_name), '\s+', ' ', 'g'), ''), 'Someone');
 
   if tg_table_name = 'clients' then
-    payload := jsonb_build_object(
-      'type', 'client',
-      'submitted_at', new.created_at,
-      'name', p.full_name, 'email', p.email, 'phone', p.phone,
-      'preferred_contact', p.preferred_contact,
-      'primary_goal', new.primary_goal, 'neighborhood', new.neighborhood,
-      'formats', to_jsonb(new.formats), 'sessions_per_week', new.sessions_per_week,
-      'start_timeline', new.start_timeline, 'budget_max', new.budget_max);
+    b := jsonb_build_object(
+      '_subject', 'New client sign-up: ' || who,
+      'name', who, 'email', p.email, 'phone', coalesce(p.phone, '-'),
+      'prefers', coalesce(p.preferred_contact, '-'),
+      'main_goal', coalesce(case new.primary_goal
+        when 'lose_fat' then 'Lose body fat' when 'build_muscle' then 'Build muscle'
+        when 'strength' then 'Get stronger' when 'general_health' then 'General fitness'
+        when 'performance' then 'Sport performance' when 'mobility' then 'Move pain-free'
+        when 'injury_return' then 'Come back from injury' when 'pre_postnatal' then 'Pre / postnatal'
+        when 'consistency' then 'Build the habit' else new.primary_goal end, '-'),
+      'area', coalesce(new.neighborhood, '-'),
+      'formats', coalesce(nullif(array_to_string(new.formats, ', '), ''), '-'),
+      'sessions_per_week', coalesce(new.sessions_per_week, '-'),
+      'start', coalesce(new.start_timeline, '-'),
+      'budget', coalesce(case new.budget_max when 60 then 'Under $60' when 80 then '$60-80'
+        when 100 then '$80-100' when 130 then '$100-130' when 999 then '$130+'
+        else new.budget_max::text end, '-'),
+      'next_step', 'Open the Clients tab and tap Find matches: https://levicox.com/find-a-trainer/dashboard/');
   else
-    payload := jsonb_build_object(
-      'type', 'trainer',
-      'submitted_at', new.created_at,
-      'name', p.full_name, 'email', p.email, 'phone', p.phone,
-      'preferred_contact', p.preferred_contact,
-      'headline', new.headline, 'years_experience', new.years_experience,
-      'certifications', to_jsonb(new.certifications),
-      'service_areas', to_jsonb(new.service_areas), 'formats', to_jsonb(new.formats),
-      'rate_min', new.rate_min, 'rate_max', new.rate_max);
+    b := jsonb_build_object(
+      '_subject', 'New trainer application: ' || who,
+      'name', who, 'email', p.email, 'phone', coalesce(p.phone, '-'),
+      'prefers', coalesce(p.preferred_contact, '-'),
+      'headline', coalesce(new.headline, '-'),
+      'years_experience', coalesce(new.years_experience, '-'),
+      'certifications', coalesce(nullif(array_to_string(new.certifications, ', '), ''), '-'),
+      'areas', coalesce(nullif(array_to_string(new.service_areas, ', '), ''), '-'),
+      'formats', coalesce(nullif(array_to_string(new.formats, ', '), ''), '-'),
+      'rates', '$' || coalesce(new.rate_min::text, '-') || ' to $' || coalesce(new.rate_max::text, '-') || ' per session',
+      'next_step', 'Check their certifications, then approve them in the Trainers tab: https://levicox.com/find-a-trainer/dashboard/');
   end if;
 
-  perform net.http_post(
-    url := 'https://hooks.zapier.com/hooks/catch/10970907/Htc1Cmvha6xNxPgl/',
-    body := payload,
-    headers := '{"Content-Type": "application/json"}'::jsonb);
+  insert into private.alert_outbox (body) values (jsonb_strip_nulls(b)) returning id into v_id;
+  begin
+    perform private.send_alert(v_id);
+  exception when others then null;  -- the retry job picks it up
+  end;
   return new;
 exception when others then
   return new;  -- an alert failure must never block a sign-up
@@ -596,6 +659,8 @@ end;
 $$;
 
 revoke all on function public.notify_new_submission() from public, anon, authenticated;
+
+select cron.schedule('find-a-trainer-alerts', '*/10 * * * *', 'select private.check_alerts()');
 
 drop trigger if exists clients_notify_new on public.clients;
 create trigger clients_notify_new after insert on public.clients
