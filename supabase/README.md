@@ -54,11 +54,13 @@ Score weights: location 20 · schedule overlap 20 · goals 25 · injury experien
 
 ## New-submission email alerts
 
-New rows in `clients` and `trainers` fire `notify_new_submission()`, which posts a
-short summary (contact details and form answers, no health data) via `pg_net` to the
-Zapier workflow "Find a Trainer: new submission alert". Zapier emails it to
-levicoxfitness@gmail.com. Re-submitting a form updates the row and does not alert again.
-A webhook failure is swallowed so it can never block a sign-up.
+New rows in `clients` and `trainers` fire `notify_new_submission()`, which queues a
+short summary (contact details and form answers, no health data) in
+`private.alert_outbox` and sends it in the background through FormSubmit to
+levicoxfitness@gmail.com. The `find-a-trainer-alerts` job runs every 10 minutes and
+resends anything not confirmed, up to 5 tries. Sent rows are deleted after 7 days.
+Re-submitting a form updates the row and does not alert again. A failed alert can
+never block a sign-up. This replaced a Zapier webhook on 24 Dec 2026.
 
 ## Sharing a trainer's profile
 
